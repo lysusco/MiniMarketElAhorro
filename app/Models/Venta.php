@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Venta extends Model
 {
     use HasFactory;
+
+    public const TIPO_CONTADO = 'contado';
+
+    public const TIPO_FIADO = 'fiado';
+
+    public const ESTADO_PENDIENTE = 'pendiente';
+
+    public const ESTADO_PARCIAL = 'parcial';
+
+    public const ESTADO_PAGADA = 'pagada';
+
+    public const ESTADO_ANULADA = 'anulada';
+
+    /** Medios de pago aceptados en ventas de contado y en abonos. */
+    public const METODOS_PAGO = ['efectivo', 'transferencia', 'otro'];
 
     /**
      * Los atributos que se pueden asignar masivamente.
@@ -21,10 +37,14 @@ class Venta extends Model
         'user_id',
         'fecha',
         'tipo_venta',
+        'metodo_pago',
         'subtotal',
         'descuento',
         'total',
         'estado',
+        'motivo_anulacion',
+        'anulada_por',
+        'anulada_at',
     ];
 
     /**
@@ -39,7 +59,16 @@ class Venta extends Model
             'subtotal' => 'decimal:2',
             'descuento' => 'decimal:2',
             'total' => 'decimal:2',
+            'anulada_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Ventas que no están anuladas.
+     */
+    public function scopeVigentes(Builder $query): Builder
+    {
+        return $query->where('estado', '!=', self::ESTADO_ANULADA);
     }
 
     /**
@@ -56,6 +85,14 @@ class Venta extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Usuario que anuló la venta.
+     */
+    public function anuladaPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'anulada_por');
     }
 
     /**
@@ -87,7 +124,15 @@ class Venta extends Model
      */
     public function esFiada(): bool
     {
-        return $this->tipo_venta === 'fiado';
+        return $this->tipo_venta === self::TIPO_FIADO;
+    }
+
+    /**
+     * Indica si la venta fue anulada.
+     */
+    public function esAnulada(): bool
+    {
+        return $this->estado === self::ESTADO_ANULADA;
     }
 
     /**

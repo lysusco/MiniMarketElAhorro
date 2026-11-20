@@ -13,7 +13,7 @@ class ClienteVentasController extends Controller
     {
         $cliente = $this->cliente($request);
 
-        $ventas = $cliente->ventas()
+        $ventas = $cliente->ventas()->vigentes()
             ->with(['detalles.producto', 'abonos'])
             ->latest('id')
             ->paginate(10);

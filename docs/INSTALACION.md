@@ -17,7 +17,15 @@ inventario, registrar ventas de contado y fiadas y gestionar el crédito de los 
 | Panel principal | ✅ Disponible | Indicadores: productos activos, stock bajo, ventas de hoy y cartera pendiente (RF-11). |
 | Categorías | ✅ Disponible | CRUD completo con validación en español (RF-05). Patrón de referencia para los demás módulos. |
 | Productos, proveedores, entradas y ajustes | ⏳ Próximamente | Persona A (módulo de inventario). |
-| Ventas, clientes, abonos y reportes | ⏳ Próximamente | Persona B (ventas, clientes y seguridad). |
+| Punto de venta (contado y fiado) | ✅ Disponible | Venta con varios productos, descuento de stock en transacción, cupo de crédito y cliente obligatorio en fiado (CU-05). |
+| Clientes y fiado | ✅ Disponible | Alta y edición de clientes, cupo de crédito (solo admin), estado de cuenta y abonos a ventas fiadas (CU-06, CU-07). |
+| Reportes de cartera e inventario | ✅ Disponible | Descarga en PDF, Excel (.xlsx) y CSV. Solo administrador (CU-08). |
+| Anulación de ventas | ✅ Disponible | Solo administrador y con motivo. Devuelve stock y descuenta la deuda del cliente. No se permite si la venta tiene abonos. |
+| Caja del día | ✅ Disponible | Cobrado por medio de pago, efectivo esperado y arqueo contra el efectivo contado. Consulta, no guarda cierres. |
+| Recibo de venta | ✅ Disponible | Recibo imprimible desde el detalle de la venta. No es factura electrónica. |
+| Usuarios y roles | ✅ Disponible | Solo administrador: crear, editar y desactivar administradores y empleados. Las cuentas de cliente se crean desde su ficha. |
+| Reporte de ventas por fecha | ✅ Disponible | Resumen por día, detalle y productos vendidos, en PDF, Excel y CSV. Solo administrador (RF-20). |
+| Recuperación de contraseña por correo | ⏳ Pendiente de configurar | El enlace solo aparece con un correo configurado (`MAIL_MAILER` distinto de `log`). Mientras tanto, el administrador cambia la contraseña desde Usuarios y roles. |
 
 ## Requisitos
 
@@ -25,6 +33,7 @@ inventario, registrar ventas de contado y fiadas y gestionar el crédito de los 
 - MySQL / MariaDB (incluido en XAMPP).
 - Composer 2.x.
 - Node.js y npm (para compilar los estilos con Vite).
+- Extensión **`gd`** de PHP habilitada, **solo para `composer install`**: PhpSpreadsheet la declara como requisito y Composer se niega a instalar sin ella. Las descargas de PDF, Excel y CSV funcionan sin `gd` en ejecución. En XAMPP, en `php.ini` quita el `;` de `extension=gd`.
 
 ## Instalación
 
@@ -66,6 +75,10 @@ inventario, registrar ventas de contado y fiadas y gestionar el crédito de los 
    ```
    php artisan migrate:fresh --seed
    ```
+
+   > `migrate:fresh` borra todas las tablas de la base. Úsalo solo en una base nueva o de prueba; en una base con datos reales usa `php artisan migrate`.
+
+   Al actualizar el código de una base que ya tiene datos, ejecuta solo `php artisan migrate`. Agrega las columnas de medio de pago y anulación a `ventas` sin borrar nada.
 
 6. Compilar los recursos de interfaz:
 
