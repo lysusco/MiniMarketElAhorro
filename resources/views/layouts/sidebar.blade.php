@@ -75,8 +75,14 @@
 
             @if ($isAdmin)
                 <div class="space-y-1">
+                    <p x-show="!collapsed" class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-200/70">Reportes</p>
+                    <x-nav-item :href="route('productos.index', ['stock_bajo' => 1])" icon="alert" :active="request()->routeIs('productos.index') && request()->boolean('stock_bajo')">Productos con stock bajo</x-nav-item>
+                    <x-nav-item :href="route('reportes.index').'#ventas-por-fecha'" icon="receipt">Ventas por fecha</x-nav-item>
+                    <x-nav-item :href="route('reportes.index').'#cartera'" icon="wallet">Cartera de clientes</x-nav-item>
+                </div>
+
+                <div class="space-y-1">
                     <p x-show="!collapsed" class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-text-200/70">Sistema</p>
-                    <x-nav-item :href="route('reportes.index')" icon="chart" :active="request()->routeIs('reportes.*')">Reportes</x-nav-item>
                     <x-nav-item :href="route('usuarios.index')" icon="user" :active="request()->routeIs('usuarios.*')">Usuarios y roles</x-nav-item>
                 </div>
             @endif

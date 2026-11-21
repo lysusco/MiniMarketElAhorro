@@ -14,7 +14,7 @@
     <div class="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-2 gap-6">
 
         <!-- Ventas por fecha -->
-        <section class="xl:col-span-2 relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-sky-400/15 via-bg-200 to-bg-200 p-7 shadow-card">
+        <section id="ventas-por-fecha" class="scroll-mt-28 xl:col-span-2 relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-sky-400/15 via-bg-200 to-bg-200 p-7 shadow-card">
             <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-sky-300/10 blur-3xl pointer-events-none"></div>
             <div class="relative grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                 <div>
@@ -53,7 +53,7 @@
         </section>
 
         <!-- Cartera -->
-        <section class="relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-sol-100/20 via-bg-200 to-bg-200 p-7 shadow-card">
+        <section id="cartera" class="scroll-mt-28 relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-sol-100/20 via-bg-200 to-bg-200 p-7 shadow-card">
             <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-sol-100/15 blur-3xl pointer-events-none"></div>
             <div class="relative">
                 <span class="grid place-items-center w-12 h-12 rounded-2xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/30 mb-5">
