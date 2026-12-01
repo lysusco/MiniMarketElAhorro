@@ -10,37 +10,56 @@ class MenuReportesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_el_administrador_ve_la_seccion_reportes_con_sus_tres_informes(): void
+    public function test_el_administrador_ve_una_sola_entrada_reportes_en_el_menu(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'activo' => true]);
 
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Productos con stock bajo')
-            ->assertSee('Ventas por fecha')
-            ->assertSee('Cartera de clientes')
-            ->assertSee(route('productos.index', ['stock_bajo' => 1]), false)
-            ->assertSee(route('reportes.index').'#ventas-por-fecha', false)
-            ->assertSee(route('reportes.index').'#cartera', false);
+            ->assertSee('>Reportes</span>', false)
+            ->assertSee(route('reportes.index'), false)
+            ->assertDontSee('Ventas por fecha')
+            ->assertDontSee('Cartera de clientes')
+            ->assertDontSee('Inventario valorizado');
     }
 
-    public function test_el_empleado_no_ve_la_seccion_de_reportes(): void
+    public function test_reportes_aparece_arriba_del_menu_antes_de_ventas(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'activo' => true]);
+
+        $html = $this->actingAs($admin)->get(route('dashboard'))->assertOk()->getContent();
+
+        $posReportes = strpos($html, '>Reportes</span>');
+        $posVentas = strpos($html, 'text-text-200/70">Ventas</p>');
+
+        $this->assertNotFalse($posReportes, 'El menú debe mostrar Reportes.');
+        $this->assertNotFalse($posVentas, 'El menú debe mostrar la sección Ventas.');
+        $this->assertLessThan($posVentas, $posReportes, 'Reportes debe ir arriba de Ventas para verse sin scroll.');
+    }
+
+    public function test_el_empleado_no_ve_reportes_en_el_menu(): void
     {
         $empleado = User::factory()->create(['role' => User::ROLE_EMPLEADO, 'activo' => true]);
 
         $this->actingAs($empleado)->get(route('dashboard'))
             ->assertOk()
-            ->assertDontSee('Cartera de clientes')
-            ->assertDontSee('Ventas por fecha');
+            ->assertDontSee('>Reportes</span>', false)
+            ->assertDontSee(route('reportes.index'), false);
     }
 
-    public function test_la_pagina_de_reportes_tiene_las_secciones_a_las_que_enlaza_el_menu(): void
+    public function test_la_pagina_reportes_tiene_un_solo_formulario_para_generar(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'activo' => true]);
 
         $this->actingAs($admin)->get(route('reportes.index'))
             ->assertOk()
-            ->assertSee('id="ventas-por-fecha"', false)
-            ->assertSee('id="cartera"', false);
+            ->assertSee('action="'.route('reportes.generar').'"', false)
+            ->assertSee('value="ventas"', false)
+            ->assertSee('value="cartera"', false)
+            ->assertSee('value="inventario"', false)
+            ->assertSee('value="pdf"', false)
+            ->assertSee('value="xlsx"', false)
+            ->assertSee('value="csv"', false)
+            ->assertSee('Generar reporte');
     }
 }

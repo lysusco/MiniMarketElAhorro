@@ -21,7 +21,7 @@ class VentasReporte
         $inicio = $desde->toDateString();
         $fin = $hasta->toDateString();
 
-        $ventas = Venta::with(['cliente'])
+        $ventas = Venta::with(['cliente', 'detalles.producto'])
             ->vigentes()
             ->whereDate('fecha', '>=', $inicio)->whereDate('fecha', '<=', $fin)
             ->orderBy('fecha')
@@ -53,6 +53,9 @@ class VentasReporte
                 '#'.$v->id,
                 $v->fecha->format('d/m/Y'),
                 $v->cliente?->nombre ?? 'Mostrador',
+                $v->detalles
+                    ->map(fn (DetalleVenta $d) => ($d->producto?->nombre ?? 'Producto eliminado').' x'.$d->cantidad)
+                    ->implode(', '),
                 $v->esFiada() ? 'Fiado' : 'Contado',
                 $v->esFiada() ? '—' : ucfirst($v->metodo_pago ?? 'efectivo'),
                 ucfirst($v->estado),
@@ -97,9 +100,9 @@ class VentasReporte
                     'formatos' => [1 => 'entero', 2 => 'moneda', 3 => 'moneda', 4 => 'moneda'],
                 ],
                 'Detalle de ventas' => [
-                    'encabezados' => ['Venta', 'Fecha', 'Cliente', 'Pago', 'Medio', 'Estado', 'Total'],
+                    'encabezados' => ['Venta', 'Fecha', 'Cliente', 'Productos', 'Pago', 'Medio', 'Estado', 'Total'],
                     'filas' => $detalle,
-                    'formatos' => [6 => 'moneda'],
+                    'formatos' => [7 => 'moneda'],
                 ],
                 'Productos vendidos' => [
                     'encabezados' => ['Producto', 'Categoría', 'Unidades', 'Total'],

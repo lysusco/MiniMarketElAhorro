@@ -121,6 +121,7 @@ Route::middleware(['auth', 'rol:admin,empleado'])->group(function () {
 
         // Reportes de cartera e inventario (PDF, Excel y CSV): solo administrador.
         Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
+        Route::get('/reportes/generar', [ReporteController::class, 'generar'])->name('reportes.generar');
         Route::get('/reportes/{tipo}/{formato}', [ReporteController::class, 'descargar'])
             ->whereIn('tipo', ['cartera', 'inventario', 'ventas'])
             ->whereIn('formato', ['pdf', 'xlsx', 'csv'])

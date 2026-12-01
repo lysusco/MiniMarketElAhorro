@@ -161,12 +161,13 @@ class ReportesTest extends TestCase
         $this->actingAs($admin)->get('/reportes/cartera/docx')->assertNotFound();
     }
 
-    public function test_la_pagina_de_reportes_muestra_las_seis_descargas(): void
+    public function test_la_pagina_de_reportes_tiene_el_formulario_para_generar_cada_reporte(): void
     {
         $this->actingAs($this->admin())->get(route('reportes.index'))
             ->assertOk()
-            ->assertSee(route('reportes.descargar', ['tipo' => 'cartera', 'formato' => 'pdf']), false)
-            ->assertSee(route('reportes.descargar', ['tipo' => 'inventario', 'formato' => 'xlsx']), false)
-            ->assertSee(route('reportes.descargar', ['tipo' => 'inventario', 'formato' => 'csv']), false);
+            ->assertSee('action="'.route('reportes.generar').'"', false)
+            ->assertSee('value="ventas"', false)
+            ->assertSee('value="cartera"', false)
+            ->assertSee('value="inventario"', false);
     }
 }
