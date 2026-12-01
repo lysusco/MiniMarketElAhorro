@@ -58,7 +58,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         @if ($compra->estado === \App\Models\Compra::ESTADO_EN_PROGRESO)
                             <a href="{{ route('compras.edit', $compra) }}"
-                               class="inline-flex items-center px-4 py-2 bg-primary-100 text-text-100 text-sm font-medium rounded-md hover:bg-primary-200">
+                               class="inline-flex items-center px-4 py-2 bg-primary-100 text-white text-sm font-medium rounded-md hover:bg-primary-200">
                                 {{ __('Editar') }}
                             </a>
 

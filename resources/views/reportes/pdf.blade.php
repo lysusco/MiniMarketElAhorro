@@ -6,7 +6,7 @@
     <style>
         @page { margin: 28px 30px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 9px; color: #0F1C2E; }
-        .encabezado { background: #0F1C2E; color: #ffffff; padding: 14px 18px; }
+        .encabezado { background: #1A2B44; color: #ffffff; padding: 14px 18px; }
         .marca { font-size: 15px; font-weight: bold; color: #6EE7B7; letter-spacing: 1px; }
         .titulo { font-size: 20px; font-weight: bold; margin-top: 2px; }
         .meta { font-size: 9px; color: #C7D2E0; margin-top: 4px; }

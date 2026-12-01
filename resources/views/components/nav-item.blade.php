@@ -1,7 +1,7 @@
 @props(['href', 'icon', 'active' => false])
 
 <a href="{{ $href }}"
-   {{ $attributes->merge(['class' => 'group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition '.($active ? 'bg-primary-100/20 text-text-100 ring-1 ring-primary-300/25' : 'text-text-200 hover:bg-white/5 hover:text-text-100')]) }}
+   {{ $attributes->merge(['class' => 'group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition '.($active ? 'bg-primary-100/20 text-text-100 ring-1 ring-primary-300/25' : 'text-text-200 hover:bg-slate-900/5 hover:text-text-100')]) }}
    @if ($active) aria-current="page" @endif>
     @if ($active)
         <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-primary-200"></span>

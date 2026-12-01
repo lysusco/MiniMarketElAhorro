@@ -8,7 +8,7 @@
                 <span class="truncate">Venta #{{ $venta->id }}</span>
             </div>
             <a href="{{ route('ventas.recibo', $venta) }}" target="_blank" rel="noopener"
-               class="shrink-0 inline-flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl bg-white/5 ring-1 ring-white/10 hover:bg-white/10 transition">
+               class="shrink-0 inline-flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-900/5 ring-1 ring-slate-900/10 hover:bg-slate-900/10 transition">
                 <x-icon name="receipt" class="w-4 h-4" /> Recibo
             </a>
         </div>
@@ -26,9 +26,9 @@
 
         @if ($venta->esAnulada())
             <div class="rounded-2xl bg-rose-500/10 ring-1 ring-rose-400/30 p-5 flex items-start gap-4">
-                <x-icon name="ban" class="w-6 h-6 text-rose-300 shrink-0 mt-0.5" />
+                <x-icon name="ban" class="w-6 h-6 text-rose-700 shrink-0 mt-0.5" />
                 <div class="text-sm">
-                    <p class="font-semibold text-rose-200">Esta venta fue anulada</p>
+                    <p class="font-semibold text-rose-700">Esta venta fue anulada</p>
                     <p class="text-text-200 mt-1">Motivo: {{ $venta->motivo_anulacion ?? '—' }}</p>
                     <p class="text-xs text-text-200 mt-1">
                         Por {{ $venta->anuladaPor->name ?? '—' }}@if ($venta->anulada_at) el {{ $venta->anulada_at->format('d/m/Y H:i') }}@endif.
@@ -42,8 +42,8 @@
 
             <!-- Detalle de productos -->
             <div class="lg:col-span-2 space-y-6">
-                <section class="bg-bg-200 border border-white/5 rounded-2xl shadow-card overflow-hidden">
-                    <div class="px-5 py-4 border-b border-white/5 flex items-center justify-between">
+                <section class="bg-bg-200 border border-slate-900/5 rounded-2xl shadow-card overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-900/5 flex items-center justify-between">
                         <h3 class="font-display font-semibold text-lg">Productos</h3>
                         <span class="text-xs text-text-200">{{ $venta->detalles->sum('cantidad') }} unidades</span>
                     </div>
@@ -57,7 +57,7 @@
                                     <th class="py-3 px-5 font-medium text-end">Subtotal</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-white/5">
+                            <tbody class="divide-y divide-slate-900/5">
                                 @foreach ($venta->detalles as $detalle)
                                     <tr>
                                         <td class="py-3 px-5 text-text-100">{{ $detalle->producto->nombre ?? 'Producto eliminado' }}</td>
@@ -67,7 +67,7 @@
                                     </tr>
                                 @endforeach
                             </tbody>
-                            <tfoot class="border-t border-white/10">
+                            <tfoot class="border-t border-slate-900/10">
                                 <tr>
                                     <td colspan="3" class="py-4 px-5 text-end text-text-200">Total</td>
                                     <td class="py-4 px-5 text-end cifra text-xl font-bold text-primary-300">${{ number_format($venta->total, 0, ',', '.') }}</td>
@@ -78,11 +78,11 @@
                 </section>
 
                 @if ($venta->esFiada())
-                    <section class="bg-bg-200 border border-white/5 rounded-2xl shadow-card overflow-hidden">
-                        <div class="px-5 py-4 border-b border-white/5">
+                    <section class="bg-bg-200 border border-slate-900/5 rounded-2xl shadow-card overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-900/5">
                             <h3 class="font-display font-semibold text-lg">Abonos</h3>
                         </div>
-                        <ul class="divide-y divide-white/5">
+                        <ul class="divide-y divide-slate-900/5">
                             @forelse ($venta->abonos->sortByDesc('id') as $abono)
                                 <li class="px-5 py-3 flex items-center justify-between gap-4 text-sm">
                                     <div class="min-w-0">
@@ -101,7 +101,7 @@
 
             <!-- Resumen y acciones -->
             <div class="space-y-6">
-                <section class="bg-bg-200 border border-white/5 rounded-2xl shadow-card p-5 space-y-4">
+                <section class="bg-bg-200 border border-slate-900/5 rounded-2xl shadow-card p-5 space-y-4">
                     <div class="flex items-center justify-between">
                         @if ($venta->esFiada())
                             <x-badge variant="warning">Venta fiada</x-badge>
@@ -146,7 +146,7 @@
                     </dl>
 
                     @if ($venta->esFiada() && ! $venta->esAnulada())
-                        <div class="rounded-2xl bg-bg-100 ring-1 ring-white/5 p-4 space-y-3">
+                        <div class="rounded-2xl bg-bg-100 ring-1 ring-slate-900/5 p-4 space-y-3">
                             <div class="grid grid-cols-3 gap-2 text-center">
                                 <div>
                                     <p class="text-[11px] text-text-200">Total</p>
@@ -164,7 +164,7 @@
                         </div>
 
                         @if ($saldo > 0.005)
-                            <form method="POST" action="{{ route('ventas.abonos.store', $venta) }}" class="space-y-3 pt-2 border-t border-white/5"
+                            <form method="POST" action="{{ route('ventas.abonos.store', $venta) }}" class="space-y-3 pt-2 border-t border-slate-900/5"
                                   x-data="{ monto: '{{ number_format($saldo, 2, '.', '') }}' }">
                                 @csrf
                                 <p class="text-xs font-semibold uppercase tracking-wider text-text-200 pt-2">Registrar abono</p>
@@ -174,7 +174,7 @@
                                     <div class="mt-1 flex gap-2">
                                         <x-input id="monto" name="monto" type="number" step="0.01" min="0.01" max="{{ $saldo }}" x-model="monto" required class="flex-1 w-full" />
                                         <button type="button" @click="monto = '{{ number_format($saldo, 2, '.', '') }}'"
-                                                class="px-3 rounded-md bg-white/5 ring-1 ring-white/10 text-xs font-semibold text-text-100 hover:bg-white/10 whitespace-nowrap">Pagar todo</button>
+                                                class="px-3 rounded-md bg-slate-900/5 ring-1 ring-slate-900/10 text-xs font-semibold text-text-100 hover:bg-slate-900/10 whitespace-nowrap">Pagar todo</button>
                                     </div>
                                     <x-input-error :messages="$errors->get('monto')" class="mt-2" />
                                 </div>
@@ -182,7 +182,7 @@
                                 <div>
                                     <x-input-label for="metodo_pago" :value="__('Medio de pago')" />
                                     <select id="metodo_pago" name="metodo_pago" required
-                                            class="mt-1 block w-full rounded-md bg-bg-100 border-white/10 text-text-100 focus:border-primary-300 focus:ring-primary-300">
+                                            class="mt-1 block w-full rounded-md bg-bg-100 border-slate-900/10 text-text-100 focus:border-primary-300 focus:ring-primary-300">
                                         <option value="efectivo">Efectivo</option>
                                         <option value="transferencia">Transferencia</option>
                                         <option value="otro">Otro</option>
@@ -204,7 +204,7 @@
                 </section>
 
                 @can('anular', $venta)
-                    <section class="bg-bg-200 border border-white/5 rounded-2xl shadow-card p-5 space-y-4">
+                    <section class="bg-bg-200 border border-slate-900/5 rounded-2xl shadow-card p-5 space-y-4">
                         <h3 class="font-display font-semibold">Anular venta</h3>
 
                         @if ($venta->abonos->isNotEmpty())
@@ -233,7 +233,7 @@
 
                 @if ($venta->cliente)
                     <a href="{{ route('clientes.show', $venta->cliente) }}"
-                       class="flex items-center justify-between rounded-2xl bg-bg-200 border border-white/5 p-5 hover:border-white/15 transition">
+                       class="flex items-center justify-between rounded-2xl bg-bg-200 border border-slate-900/5 p-5 hover:border-slate-900/15 transition">
                         <div>
                             <p class="text-xs text-text-200">Saldo total del cliente</p>
                             <p class="cifra text-xl font-bold text-sol-200">${{ number_format($venta->cliente->saldo, 0, ',', '.') }}</p>

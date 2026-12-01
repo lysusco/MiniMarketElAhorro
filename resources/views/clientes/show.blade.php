@@ -16,7 +16,7 @@
     <div class="max-w-7xl mx-auto space-y-6">
 
         <!-- Estado de cuenta -->
-        <section class="relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-sol-100/20 via-bg-200 to-primary-100/15 p-6 sm:p-8 shadow-card">
+        <section class="relative overflow-hidden rounded-3xl border border-slate-900/5 bg-gradient-to-br from-sol-100/20 via-bg-200 to-primary-100/15 p-6 sm:p-8 shadow-card">
             <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-sol-100/10 blur-3xl pointer-events-none"></div>
 
             <div class="relative grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
@@ -35,15 +35,15 @@
                 </div>
 
                 <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="rounded-2xl bg-bg-100/60 ring-1 ring-white/5 p-4">
+                    <div class="rounded-2xl bg-bg-100/60 ring-1 ring-slate-900/5 p-4">
                         <p class="text-xs text-text-200">Límite de crédito</p>
                         <p class="cifra text-lg font-semibold mt-1">${{ number_format($cliente->limite_credito, 0, ',', '.') }}</p>
                     </div>
-                    <div class="rounded-2xl bg-bg-100/60 ring-1 ring-white/5 p-4">
+                    <div class="rounded-2xl bg-bg-100/60 ring-1 ring-slate-900/5 p-4">
                         <p class="text-xs text-text-200">Cupo disponible</p>
                         <p class="cifra text-lg font-semibold text-primary-300 mt-1">${{ number_format(max(0, $cliente->creditoDisponible()), 0, ',', '.') }}</p>
                     </div>
-                    <div class="rounded-2xl bg-bg-100/60 ring-1 ring-white/5 p-4">
+                    <div class="rounded-2xl bg-bg-100/60 ring-1 ring-slate-900/5 p-4">
                         <p class="text-xs text-text-200">Estado</p>
                         <p class="mt-1">
                             @if ($cliente->activo)
@@ -65,19 +65,19 @@
             <div class="relative mt-6 flex flex-wrap gap-3">
                 @if ($cliente->activo)
                     <a href="{{ route('ventas.create', ['cliente' => $cliente->id]) }}"
-                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sol-100 text-bg-100 hover:bg-sol-200 font-semibold text-sm shadow-lg shadow-amber-500/25 transition">
+                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sol-100 text-slate-900 hover:bg-sol-200 font-semibold text-sm shadow-lg shadow-amber-500/25 transition">
                         <x-icon name="cart" class="w-4 h-4" /> Vender fiado
                     </a>
                 @endif
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('clientes.edit', $cliente) }}"
-                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 ring-1 ring-white/10 hover:bg-white/10 font-semibold text-sm transition">
+                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900/5 ring-1 ring-slate-900/10 hover:bg-slate-900/10 font-semibold text-sm transition">
                         <x-icon name="edit" class="w-4 h-4" /> Editar y cupo
                     </a>
                     <form method="POST" action="{{ route('clientes.toggleActivo', $cliente) }}">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 ring-1 ring-white/10 hover:bg-white/10 font-semibold text-sm transition">
+                        <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900/5 ring-1 ring-slate-900/10 hover:bg-slate-900/10 font-semibold text-sm transition">
                             <x-icon name="ban" class="w-4 h-4" /> {{ $cliente->activo ? 'Desactivar' : 'Activar' }}
                         </button>
                     </form>
@@ -87,7 +87,7 @@
 
         <!-- Acceso al portal del cliente (solo administrador) -->
         @if (auth()->user()->isAdmin())
-            <section class="bg-bg-200 border border-white/5 rounded-2xl shadow-card p-5">
+            <section class="bg-bg-200 border border-slate-900/5 rounded-2xl shadow-card p-5">
                 @if ($cliente->user)
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm">
                         <p class="text-text-200">
@@ -165,10 +165,10 @@
                                     <th class="py-2 px-5 font-medium text-end">Debe</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-white/5">
+                            <tbody class="divide-y divide-slate-900/5">
                                 @forelse ($ventas as $venta)
                                     @php $debe = $venta->esAnulada() ? 0 : max(0, (float) $venta->total - (float) $venta->abonos->sum('monto')); @endphp
-                                    <tr class="hover:bg-white/[0.03]">
+                                    <tr class="hover:bg-slate-900/[0.03]">
                                         <td class="py-3 px-5">
                                             <a href="{{ route('ventas.show', $venta) }}" class="font-semibold hover:text-primary-300">#{{ $venta->id }}</a>
                                         </td>

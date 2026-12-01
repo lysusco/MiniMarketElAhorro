@@ -10,7 +10,7 @@
 
     <div class="max-w-3xl mx-auto">
         <form method="POST" action="{{ route('clientes.store') }}"
-              class="bg-bg-200 border border-white/5 rounded-3xl shadow-card p-6 sm:p-8 space-y-6">
+              class="bg-bg-200 border border-slate-900/5 rounded-3xl shadow-card p-6 sm:p-8 space-y-6">
             @csrf
             <div>
                 <h2 class="font-display text-xl font-bold">Datos del cliente</h2>
@@ -19,7 +19,7 @@
 
             @include('clientes._form', ['cliente' => null, 'puedeEditarCupo' => auth()->user()->isAdmin()])
 
-            <div class="flex items-center justify-end gap-3 pt-2 border-t border-white/5">
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-900/5">
                 <a href="{{ route('clientes.index') }}" class="px-4 py-2 text-sm text-text-200 hover:text-text-100">Cancelar</a>
                 <x-button-primary class="py-3 px-6 normal-case tracking-normal text-sm">Guardar cliente</x-button-primary>
             </div>

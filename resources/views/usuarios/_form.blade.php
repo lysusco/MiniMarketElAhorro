@@ -28,14 +28,14 @@
     <div class="md:col-span-2">
         <x-input-label for="role" :value="__('Rol')" />
         <select id="role" name="role" required
-                class="mt-1 block w-full rounded-md bg-bg-100 border-white/10 text-text-100 focus:border-primary-300 focus:ring-primary-300">
+                class="mt-1 block w-full rounded-md bg-bg-100 border-slate-900/10 text-text-100 focus:border-primary-300 focus:ring-primary-300">
             <option value="empleado" @selected($rolActual === 'empleado')>Empleado · vende, registra fiados y abonos</option>
             <option value="admin" @selected($rolActual === 'admin')>Administrador · acceso completo, reportes y usuarios</option>
         </select>
         <x-input-error :messages="$errors->get('role')" class="mt-2" />
     </div>
 
-    <div class="md:col-span-2 rounded-2xl bg-white/5 ring-1 ring-white/10 p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="md:col-span-2 rounded-2xl bg-slate-900/5 ring-1 ring-slate-900/10 p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
         <div>
             <x-input-label for="password" :value="$esNuevo ? __('Contraseña temporal') : __('Nueva contraseña (opcional)')" />
             <x-input id="password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" :required="$esNuevo" />

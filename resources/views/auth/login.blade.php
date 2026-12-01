@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <div class="w-full max-w-5xl grid lg:grid-cols-2 bg-bg-200/70 backdrop-blur border border-white/5 rounded-3xl overflow-hidden shadow-card">
+    <div class="w-full max-w-5xl grid lg:grid-cols-2 bg-bg-200/70 backdrop-blur border border-slate-900/5 rounded-3xl overflow-hidden shadow-card">
 
         <!-- Panel de marca -->
         <div class="hidden lg:flex relative flex-col justify-between p-10 bg-gradient-to-br from-primary-100/40 via-bg-200 to-accent-100/30 overflow-hidden">

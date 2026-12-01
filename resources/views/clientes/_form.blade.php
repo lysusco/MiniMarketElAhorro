@@ -48,7 +48,7 @@
             <x-input-error :messages="$errors->get('limite_credito')" class="mt-2" />
         </div>
     @else
-        <div class="md:col-span-2 rounded-2xl bg-white/5 ring-1 ring-white/10 p-4 text-sm text-text-200">
+        <div class="md:col-span-2 rounded-2xl bg-slate-900/5 ring-1 ring-slate-900/10 p-4 text-sm text-text-200">
             El cupo de crédito quedará en <span class="font-semibold text-text-100">$0</span>. El administrador lo definirá desde la ficha del cliente.
         </div>
     @endif

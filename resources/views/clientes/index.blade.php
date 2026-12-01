@@ -18,11 +18,11 @@
                 <div class="relative flex-1 min-w-[16rem]">
                     <x-icon name="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-text-200 pointer-events-none" />
                     <input type="search" name="buscar" value="{{ request('buscar') }}" placeholder="Buscar por nombre o identificación…"
-                           class="w-full rounded-xl bg-bg-200 border-white/10 text-text-100 placeholder:text-text-200/60 pl-10 py-2.5 focus:border-primary-300 focus:ring-primary-300">
+                           class="w-full rounded-xl bg-bg-200 border-slate-900/10 text-text-100 placeholder:text-text-200/60 pl-10 py-2.5 focus:border-primary-300 focus:ring-primary-300">
                 </div>
-                <label class="inline-flex items-center gap-2 px-3 rounded-xl bg-bg-200 border border-white/10 text-sm text-text-200">
+                <label class="inline-flex items-center gap-2 px-3 rounded-xl bg-bg-200 border border-slate-900/10 text-sm text-text-200">
                     <input type="checkbox" name="con_saldo" value="1" @checked(request()->boolean('con_saldo'))
-                           class="rounded border-white/20 bg-bg-100 text-sol-100 focus:ring-sol-200">
+                           class="rounded border-slate-900/20 bg-bg-100 text-sol-100 focus:ring-sol-200">
                     Solo con saldo
                 </label>
                 <x-button-primary type="submit">Filtrar</x-button-primary>
@@ -31,12 +31,12 @@
             <div class="flex gap-2">
                 @if (auth()->user()->isAdmin())
                     <a href="{{ route('reportes.descargar', ['tipo' => 'cartera', 'formato' => 'pdf']) }}"
-                       class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 ring-1 ring-white/10 text-sm font-semibold hover:bg-white/10 transition">
+                       class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/5 ring-1 ring-slate-900/10 text-sm font-semibold hover:bg-slate-900/10 transition">
                         <x-icon name="download" class="w-4 h-4" /> Cartera PDF
                     </a>
                 @endif
                 <a href="{{ route('clientes.create') }}"
-                   class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary-100 hover:bg-primary-200 text-sm font-semibold shadow-lg shadow-primary-100/25 transition">
+                   class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary-100 hover:bg-primary-200 text-sm font-semibold shadow-lg shadow-primary-100/25 transition text-white">
                     <x-icon name="plus" class="w-4 h-4" /> Nuevo cliente
                 </a>
             </div>
@@ -51,7 +51,7 @@
                     $iniciales = collect(explode(' ', $cliente->nombre))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
                 @endphp
                 <a href="{{ route('clientes.show', $cliente) }}"
-                   class="group bg-bg-200 border border-white/5 rounded-2xl p-5 shadow-card hover:border-primary-300/30 hover:-translate-y-0.5 transition">
+                   class="group bg-bg-200 border border-slate-900/5 rounded-2xl p-5 shadow-card hover:border-primary-300/30 hover:-translate-y-0.5 transition">
                     <div class="flex items-start gap-4">
                         <span class="shrink-0 grid place-items-center w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-200/80 to-accent-100 text-sm font-bold text-white">{{ $iniciales }}</span>
                         <div class="min-w-0 flex-1">
@@ -78,7 +78,7 @@
                     <div class="barra-cupo mt-4"><span class="{{ $claseBarra }}" style="width: {{ $uso }}%"></span></div>
                 </a>
             @empty
-                <div class="md:col-span-2 xl:col-span-3 bg-bg-200 border border-dashed border-white/10 rounded-2xl py-16 text-center">
+                <div class="md:col-span-2 xl:col-span-3 bg-bg-200 border border-dashed border-slate-900/10 rounded-2xl py-16 text-center">
                     <p class="text-text-100 font-medium">Todavía no hay clientes que coincidan.</p>
                     <p class="text-sm text-text-200 mt-1">Registra a quienes compran fiado para llevar el control de sus deudas.</p>
                     <a href="{{ route('clientes.create') }}" class="inline-flex items-center gap-2 mt-5 text-primary-300 font-semibold hover:text-text-100">

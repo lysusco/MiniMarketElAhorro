@@ -29,8 +29,8 @@
         </section>
 
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            <div class="lg:col-span-2 bg-bg-200 border border-white/5 rounded-2xl shadow-card overflow-hidden">
-                <div class="px-5 py-4 border-b border-white/5">
+            <div class="lg:col-span-2 bg-bg-200 border border-slate-900/5 rounded-2xl shadow-card overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-900/5">
                     <h3 class="font-display font-semibold text-lg">Cobrado por medio de pago</h3>
                 </div>
                 <div class="overflow-x-auto">
@@ -43,7 +43,7 @@
                                 <th class="py-3 px-5 font-medium text-end">Total</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-white/5">
+                        <tbody class="divide-y divide-slate-900/5">
                             @foreach ($metodos as $clave => $etiqueta)
                                 <tr>
                                     <td class="py-3 px-5 text-text-100">{{ $etiqueta }}</td>
@@ -58,7 +58,7 @@
             </div>
 
             <!-- Arqueo -->
-            <form method="GET" action="{{ route('caja.index') }}" class="bg-bg-200 border border-white/5 rounded-2xl shadow-card p-5 space-y-4">
+            <form method="GET" action="{{ route('caja.index') }}" class="bg-bg-200 border border-slate-900/5 rounded-2xl shadow-card p-5 space-y-4">
                 <input type="hidden" name="fecha" value="{{ $fecha }}">
                 <div>
                     <h3 class="font-display font-semibold text-lg">Arqueo de efectivo</h3>
@@ -77,7 +77,7 @@
                 </div>
 
                 @if ($diferencia !== null)
-                    <div class="rounded-xl p-3 text-sm {{ $cuadra ? 'bg-primary-100/15 text-primary-300' : ($diferencia < 0 ? 'bg-rose-500/15 text-rose-300' : 'bg-amber-400/15 text-sol-200') }}">
+                    <div class="rounded-xl p-3 text-sm {{ $cuadra ? 'bg-primary-100/15 text-primary-300' : ($diferencia < 0 ? 'bg-rose-500/15 text-rose-700' : 'bg-amber-400/15 text-sol-200') }}">
                         <p class="text-xs">Diferencia</p>
                         <p class="cifra text-lg font-bold">{{ $diferencia >= 0 ? '+' : '−' }}$ {{ number_format(abs($diferencia), 0, ',', '.') }}</p>
                         <p class="text-xs mt-1">
@@ -90,8 +90,8 @@
             </form>
         </section>
 
-        <section class="bg-bg-200 border border-white/5 rounded-2xl shadow-card overflow-hidden">
-            <div class="px-5 py-4 border-b border-white/5 flex items-center justify-between gap-4">
+        <section class="bg-bg-200 border border-slate-900/5 rounded-2xl shadow-card overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-900/5 flex items-center justify-between gap-4">
                 <h3 class="font-display font-semibold text-lg">Ventas del día</h3>
                 <span class="text-xs text-text-200">{{ $anuladasCantidad }} {{ $anuladasCantidad === 1 ? 'anulada' : 'anuladas' }} ese día (no suman)</span>
             </div>
@@ -106,9 +106,9 @@
                             <th class="py-3 px-5 font-medium text-end">Total</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-white/5">
+                    <tbody class="divide-y divide-slate-900/5">
                         @forelse ($ventas as $venta)
-                            <tr class="hover:bg-white/[0.03]">
+                            <tr class="hover:bg-slate-900/[0.03]">
                                 <td class="py-3 px-5">
                                     <a href="{{ route('ventas.show', $venta) }}" class="font-semibold hover:text-primary-300">#{{ $venta->id }}</a>
                                 </td>

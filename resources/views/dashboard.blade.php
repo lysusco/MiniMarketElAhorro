@@ -12,7 +12,7 @@
     <div class="max-w-7xl mx-auto space-y-8">
 
         <!-- Encabezado -->
-        <section class="relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-primary-100/35 via-bg-200 to-accent-100/25 p-6 sm:p-8 shadow-card">
+        <section class="relative overflow-hidden rounded-3xl border border-slate-900/5 bg-gradient-to-br from-primary-100/35 via-bg-200 to-accent-100/25 p-6 sm:p-8 shadow-card">
             <div class="absolute inset-0 dot-grid opacity-60 pointer-events-none"></div>
             <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-primary-200/20 blur-3xl pointer-events-none"></div>
 
@@ -36,11 +36,11 @@
 
                 <div class="flex flex-wrap gap-3">
                     <a href="{{ route('ventas.create') }}"
-                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary-100 hover:bg-primary-200 font-semibold text-sm shadow-lg shadow-primary-100/30 transition">
+                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary-100 hover:bg-primary-200 font-semibold text-sm shadow-lg shadow-primary-100/30 transition text-white">
                         <x-icon name="plus" class="w-4 h-4" /> Nueva venta
                     </a>
                     <a href="{{ route('clientes.index') }}"
-                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 ring-1 ring-white/10 font-semibold text-sm transition">
+                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900/5 hover:bg-slate-900/10 ring-1 ring-slate-900/10 font-semibold text-sm transition">
                         <x-icon name="users" class="w-4 h-4" /> Fiado y cartera
                     </a>
                 </div>
@@ -83,9 +83,9 @@
                                 <th class="py-2 px-5 font-medium text-end">Total</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-white/5">
+                        <tbody class="divide-y divide-slate-900/5">
                             @forelse ($ultimasVentas as $venta)
-                                <tr class="hover:bg-white/[0.03] transition">
+                                <tr class="hover:bg-slate-900/[0.03] transition">
                                     <td class="py-3 px-5">
                                         <a href="{{ route('ventas.show', $venta) }}" class="font-semibold text-text-100 hover:text-primary-300">#{{ $venta->id }}</a>
                                     </td>
@@ -160,7 +160,7 @@
                     </div>
                 </x-slot>
 
-                <ul class="divide-y divide-white/5">
+                <ul class="divide-y divide-slate-900/5">
                     @forelse ($stockBajo as $producto)
                         <li class="flex items-center justify-between gap-4 py-3">
                             <div class="min-w-0">
@@ -168,7 +168,7 @@
                                 <p class="text-xs text-text-200">{{ $producto->categoria?->nombre ?? 'Sin categoría' }}</p>
                             </div>
                             <div class="text-end shrink-0">
-                                <span class="inline-flex items-center rounded-lg bg-rose-500/15 text-rose-300 px-2.5 py-1 text-sm font-bold">{{ $producto->stock_actual }}</span>
+                                <span class="inline-flex items-center rounded-lg bg-rose-500/15 text-rose-700 px-2.5 py-1 text-sm font-bold">{{ $producto->stock_actual }}</span>
                                 <p class="text-[11px] text-text-200 mt-1">mínimo {{ $producto->stock_minimo }}</p>
                             </div>
                         </li>
@@ -189,11 +189,11 @@
                     ] as [$ruta, $texto, $icono, $tono])
                         @if ($ruta !== 'reportes.index' || auth()->user()->isAdmin())
                             <a href="{{ route($ruta) }}"
-                               class="group rounded-2xl p-4 bg-white/[0.03] hover:bg-white/[0.07] ring-1 ring-white/5 hover:ring-white/15 transition">
-                                <span class="grid place-items-center w-10 h-10 rounded-xl mb-3 ring-1 ring-white/10
-                                    {{ $tono === 'emerald' ? 'bg-emerald-400/15 text-emerald-300' : '' }}
-                                    {{ $tono === 'sky' ? 'bg-sky-400/15 text-sky-300' : '' }}
-                                    {{ $tono === 'sol' ? 'bg-amber-400/15 text-amber-300' : '' }}">
+                               class="group rounded-2xl p-4 bg-slate-900/[0.03] hover:bg-slate-900/[0.07] ring-1 ring-slate-900/5 hover:ring-slate-900/15 transition">
+                                <span class="grid place-items-center w-10 h-10 rounded-xl mb-3 ring-1 ring-slate-900/10
+                                    {{ $tono === 'emerald' ? 'bg-emerald-400/15 text-emerald-700' : '' }}
+                                    {{ $tono === 'sky' ? 'bg-sky-400/15 text-sky-700' : '' }}
+                                    {{ $tono === 'sol' ? 'bg-amber-400/15 text-amber-700' : '' }}">
                                     <x-icon :name="$icono" class="w-5 h-5" />
                                 </span>
                                 <p class="font-semibold text-sm text-text-100">{{ $texto }}</p>

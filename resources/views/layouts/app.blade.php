@@ -25,9 +25,9 @@
 
             <div class="flex-1 flex flex-col min-w-0">
                 <!-- Barra superior -->
-                <header class="h-20 shrink-0 flex items-center px-4 sm:px-8 gap-3 bg-bg-100/60 backdrop-blur border-b border-white/5 sticky top-0 z-30">
+                <header class="h-20 shrink-0 flex items-center px-4 sm:px-8 gap-3 bg-bg-100/60 backdrop-blur border-b border-slate-900/5 sticky top-0 z-30">
                     <button type="button" @click="menu = true"
-                            class="lg:hidden shrink-0 grid place-items-center w-10 h-10 rounded-xl bg-white/5 ring-1 ring-white/10 text-text-100"
+                            class="lg:hidden shrink-0 grid place-items-center w-10 h-10 rounded-xl bg-slate-900/5 ring-1 ring-slate-900/10 text-text-100"
                             aria-label="Abrir menú">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
@@ -42,7 +42,7 @@
                         </p>
                     </div>
                     <div class="ms-auto flex items-center gap-3 text-sm text-text-200">
-                        <span class="hidden md:inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 ring-1 ring-white/10">
+                        <span class="hidden md:inline-flex items-center gap-2 rounded-full bg-slate-900/5 px-3 py-1.5 ring-1 ring-slate-900/10">
                             <span class="w-2 h-2 rounded-full bg-primary-200 shadow-[0_0_10px_#10B981]"></span>
                             <span class="truncate max-w-[16rem]">{{ Auth::user()->email }}</span>
                         </span>
@@ -62,7 +62,7 @@
 
                     @if (session('error'))
                         <div class="px-4 sm:px-8 mt-6">
-                            <div class="flex items-start gap-3 bg-coral-100/15 border border-rose-400/25 text-rose-300 rounded-2xl p-4 text-sm">
+                            <div class="flex items-start gap-3 bg-coral-100/15 border border-rose-400/25 text-rose-700 rounded-2xl p-4 text-sm">
                                 <x-icon name="alert" class="w-5 h-5 shrink-0 mt-0.5" />
                                 <span>{{ session('error') }}</span>
                             </div>

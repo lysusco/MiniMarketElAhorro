@@ -16,7 +16,7 @@
            collapsed ? 'lg:w-20' : 'lg:w-64',
            menu ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
        ]"
-       class="fixed lg:sticky inset-y-0 left-0 z-50 w-64 shrink-0 lg:top-0 lg:h-screen bg-bg-200 lg:bg-bg-200/90 lg:backdrop-blur border-r border-white/5 flex flex-col transition-all duration-200 ease-in-out overflow-hidden">
+       class="fixed lg:sticky inset-y-0 left-0 z-50 w-64 shrink-0 lg:top-0 lg:h-screen bg-bg-200 lg:bg-bg-200/90 lg:backdrop-blur border-r border-slate-900/5 flex flex-col transition-all duration-200 ease-in-out overflow-hidden">
 
     <!-- Marca -->
     <div class="h-20 flex items-center gap-3 px-4 shrink-0">
@@ -27,7 +27,7 @@
                 <p class="text-[11px] uppercase tracking-[0.2em] text-primary-300 truncate">Minimercado</p>
             </div>
         </a>
-        <button @click="collapsed = !collapsed" class="ms-auto shrink-0 text-text-200 hover:text-text-100 p-1.5 rounded-lg hover:bg-white/5" aria-label="Colapsar menú">
+        <button @click="collapsed = !collapsed" class="ms-auto shrink-0 text-text-200 hover:text-text-100 p-1.5 rounded-lg hover:bg-slate-900/5" aria-label="Colapsar menú">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
     </div>
@@ -90,8 +90,8 @@
     </nav>
 
     <!-- Usuario -->
-    <div class="border-t border-white/5 p-3 shrink-0 space-y-1">
-        <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/5">
+    <div class="border-t border-slate-900/5 p-3 shrink-0 space-y-1">
+        <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-slate-900/5">
             <span class="shrink-0 grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-primary-200 to-accent-100 text-xs font-bold text-white">{{ $iniciales ?: 'U' }}</span>
             <span x-show="!collapsed" class="min-w-0 leading-tight">
                 <span class="block text-sm font-medium text-text-100 truncate">{{ $user->name ?? '' }}</span>
@@ -100,7 +100,7 @@
         </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-text-200 hover:bg-white/5 hover:text-coral-200">
+            <button type="submit" class="w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-text-200 hover:bg-slate-900/5 hover:text-coral-200">
                 <x-icon name="logout" class="w-5 h-5 shrink-0" />
                 <span x-show="!collapsed">Cerrar sesión</span>
             </button>
