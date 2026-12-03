@@ -6,7 +6,7 @@
             </h2>
 
             <a href="{{ route('compras.create') }}"
-               class="inline-flex items-center px-4 py-2 bg-primary-100 text-text-100 text-sm font-medium rounded-md hover:bg-primary-200">
+               class="inline-flex items-center px-4 py-2 bg-primary-100 text-white text-sm font-medium rounded-md hover:bg-primary-200">
                 {{ __('Nueva entrada') }}
             </a>
         </div>
@@ -52,7 +52,7 @@
                                                 $estadoClases = match ($compra->estado) {
                                                     \App\Models\Compra::ESTADO_ACTIVO => 'bg-green-100 text-green-700',
                                                     \App\Models\Compra::ESTADO_INACTIVO => 'bg-bg-300 text-text-200',
-                                                    default => 'bg-amber-100 text-amber-700',
+                                                    default => 'bg-amber-900/40 text-amber-700',
                                                 };
                                                 $estadoLabel = match ($compra->estado) {
                                                     \App\Models\Compra::ESTADO_ACTIVO => 'Activa',
@@ -76,14 +76,14 @@
                                                       class="inline ms-3">
                                                     @csrf
                                                     @method('PATCH')
-                                                    <button type="submit" class="text-amber-700 hover:text-amber-600 font-medium">
+                                                    <button type="submit" class="text-amber-700 hover:text-amber-700 font-medium">
                                                         {{ __('Inactivar') }}
                                                     </button>
                                                 </form>
                                             @elseif ($compra->estado === \App\Models\Compra::ESTADO_ACTIVO && auth()->user()->isAdmin())
                                                 @php $modalId = 'inactivar-modal-'.$compra->id; @endphp
                                                 <button type="button" onclick="document.getElementById('{{ $modalId }}').style.display='flex'"
-                                                        class="ms-3 text-amber-700 hover:text-amber-600 font-medium">
+                                                        class="ms-3 text-amber-700 hover:text-amber-700 font-medium">
                                                     {{ __('Inactivar') }}
                                                 </button>
 
@@ -114,7 +114,7 @@
                                                                     {{ __('Cancelar') }}
                                                                 </button>
                                                                 <button type="submit"
-                                                                        class="px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-500">
+                                                                        class="px-4 py-2 bg-amber-600 text-text-100 text-sm font-medium rounded-md hover:bg-amber-500">
                                                                     {{ __('Inactivar') }}
                                                                 </button>
                                                             </div>

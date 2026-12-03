@@ -2,51 +2,67 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Cliente;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateClienteRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        // Solo el administrador edita clientes (ruta protegida por rol:admin).
         return true;
     }
 
+    /**
+     * @return array<string, array<int, mixed>>
+     */
     public function rules(): array
     {
+        /** @var Cliente $cliente */
+        $cliente = $this->route('cliente');
+
         return [
-            'nombre' => ['required', 'string', 'max:100'],
-            'identificacion' => [
-                'required',
-                'string',
-                'max:30',
-                Rule::unique('clientes', 'identificacion')->ignore($this->cliente),
-            ],
+            'nombre' => ['required', 'string', 'max:120'],
+            'identificacion' => ['required', 'string', 'max:30', Rule::unique('clientes', 'identificacion')->ignore($cliente->id)],
             'telefono' => ['nullable', 'string', 'max:30'],
-            'correo' => ['nullable', 'email', 'max:100'],
-            'direccion' => ['nullable', 'string', 'max:150'],
-            'limite_credito' => ['nullable', 'numeric', 'min:0'],
+            'correo' => ['nullable', 'email', 'max:120'],
+            'direccion' => ['nullable', 'string', 'max:200'],
+            'limite_credito' => ['required', 'numeric', 'min:0', 'max:999999999'],
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
             'nombre.required' => 'El nombre del cliente es obligatorio.',
-            'nombre.string' => 'El nombre debe ser un texto.',
-            'nombre.max' => 'El nombre no puede superar los 100 caracteres.',
-            'identificacion.required' => 'La identificación del cliente es obligatoria.',
-            'identificacion.string' => 'La identificación debe ser un texto.',
-            'identificacion.max' => 'La identificación no puede superar los 30 caracteres.',
-            'identificacion.unique' => 'Ya existe un cliente con esa identificación.',
-            'telefono.string' => 'El teléfono debe ser un texto.',
-            'telefono.max' => 'El teléfono no puede superar los 30 caracteres.',
-            'correo.email' => 'El correo no es una dirección de correo válida.',
-            'correo.max' => 'El correo no puede superar los 100 caracteres.',
-            'direccion.string' => 'La dirección debe ser un texto.',
-            'direccion.max' => 'La dirección no puede superar los 150 caracteres.',
+            'identificacion.required' => 'La identificación es obligatoria.',
+            'identificacion.unique' => 'Ya existe otro cliente con esta identificación.',
+            'correo.email' => 'El correo no tiene un formato válido.',
+            'limite_credito.required' => 'Indica el límite de crédito.',
             'limite_credito.numeric' => 'El límite de crédito debe ser un número.',
             'limite_credito.min' => 'El límite de crédito no puede ser negativo.',
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            /** @var Cliente $cliente */
+            $cliente = $this->route('cliente');
+            $limite = (float) $this->input('limite_credito');
+
+            // No se puede fijar un límite por debajo de lo que el cliente ya debe.
+            if (is_numeric($this->input('limite_credito')) && $limite < (float) $cliente->saldo) {
+                $validator->errors()->add(
+                    'limite_credito',
+                    'El límite no puede ser menor al saldo pendiente actual ($'.number_format((float) $cliente->saldo, 0, ',', '.').').'
+                );
+            }
+        });
     }
 }

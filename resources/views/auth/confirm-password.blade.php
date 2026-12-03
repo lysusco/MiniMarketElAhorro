@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="w-full max-w-md mx-auto">
         <div class="flex flex-col items-center gap-3 mb-8">
-            <img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name') }}" class="w-16 h-16 rounded-2xl object-cover">
+            <img src="{{ asset('images/logo-mark.svg') }}" alt="{{ config('app.name') }}" class="w-16 h-16">
             <h1 class="text-xl font-semibold text-text-100">{{ __('Confirmar contraseña') }}</h1>
             <p class="text-sm text-text-200 text-center">{{ __('Esta es un área segura. Confirma tu contraseña para continuar.') }}</p>
         </div>

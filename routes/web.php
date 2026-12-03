@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AbonoController;
+use App\Http\Controllers\CajaController;
+use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\AjusteController;
 use App\Http\Controllers\ClienteController;
@@ -69,24 +71,22 @@ Route::middleware(['auth', 'rol:admin,empleado'])->group(function () {
 
     Route::get('/movimientos', [MovimientoInventarioController::class, 'index'])->name('movimientos.index');
 
-    // Clientes y crédito (RF-12, RF-13): admin y empleado gestionan clientes;
-    // el límite de crédito solo lo define el administrador (se ignora si lo envía el empleado).
+    // Clientes y ventas (fiado): admin y empleado registran; el límite de crédito lo define el admin.
+    // Las rutas fijas (create/nueva) van antes de las que reciben un {parámetro}.
     Route::get('/clientes', [ClienteController::class, 'index'])->name('clientes.index');
     Route::get('/clientes/create', [ClienteController::class, 'create'])->name('clientes.create');
     Route::post('/clientes', [ClienteController::class, 'store'])->name('clientes.store');
-    Route::get('/clientes/{cliente}/edit', [ClienteController::class, 'edit'])->name('clientes.edit');
-    Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])->name('clientes.update');
-    Route::patch('/clientes/{cliente}/toggle-activo', [ClienteController::class, 'toggleActivo'])->name('clientes.toggleActivo');
+    Route::get('/clientes/{cliente}', [ClienteController::class, 'show'])->name('clientes.show');
 
-    // Ventas de contado y fiadas (RF-14 a RF-18): registro y consulta para admin y empleado.
     Route::get('/ventas', [VentaController::class, 'index'])->name('ventas.index');
-    Route::get('/ventas/create', [VentaController::class, 'create'])->name('ventas.create');
+    Route::get('/ventas/nueva', [VentaController::class, 'create'])->name('ventas.create');
     Route::post('/ventas', [VentaController::class, 'store'])->name('ventas.store');
     Route::get('/ventas/{venta}', [VentaController::class, 'show'])->name('ventas.show');
+    Route::post('/ventas/{venta}/abonos', [AbonoController::class, 'store'])->name('ventas.abonos.store');
+    Route::get('/ventas/{venta}/recibo', [VentaController::class, 'recibo'])->name('ventas.recibo');
 
-    // Abonos a ventas fiadas (RF-19, reglas 8, 9 y 10): registro para admin y empleado.
-    Route::get('/abonos/create', [AbonoController::class, 'create'])->name('abonos.create');
-    Route::post('/abonos', [AbonoController::class, 'store'])->name('abonos.store');
+    // Cierre de caja del día: consulta, no guarda nada.
+    Route::get('/caja', [CajaController::class, 'index'])->name('caja.index');
 
     // Gestionar categorías y productos es exclusivo del administrador (matriz de permisos).
     Route::middleware('rol:admin')->group(function () {
@@ -95,16 +95,37 @@ Route::middleware(['auth', 'rol:admin,empleado'])->group(function () {
             ->parameters(['proveedores' => 'proveedor'])
             ->except(['show']);
 
-        // Reportes de ventas y cartera (RF-20): solo el administrador (matriz de permisos).
-        Route::get('/reportes/ventas', [ReporteController::class, 'ventas'])->name('reportes.ventas');
-        Route::get('/reportes/cartera', [ReporteController::class, 'cartera'])->name('reportes.cartera');
-
         Route::get('/productos/create', [ProductoController::class, 'create'])->name('productos.create');
         Route::post('/productos', [ProductoController::class, 'store'])->name('productos.store');
         Route::get('/productos/{producto}/edit', [ProductoController::class, 'edit'])->name('productos.edit');
         Route::put('/productos/{producto}', [ProductoController::class, 'update'])->name('productos.update');
         Route::delete('/productos/{producto}', [ProductoController::class, 'destroy'])->name('productos.destroy');
         Route::patch('/productos/{producto}/toggle-activo', [ProductoController::class, 'toggleActivo'])->name('productos.toggleActivo');
+
+        // Editar clientes y su límite de crédito: solo administrador.
+        Route::get('/clientes/{cliente}/edit', [ClienteController::class, 'edit'])->name('clientes.edit');
+        Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])->name('clientes.update');
+        Route::patch('/clientes/{cliente}/toggle-activo', [ClienteController::class, 'toggleActivo'])->name('clientes.toggleActivo');
+        Route::post('/clientes/{cliente}/acceso', [ClienteController::class, 'crearAcceso'])->name('clientes.acceso.store');
+
+        // Anular una venta revierte stock y saldo; las reglas están en VentaPolicy::anular.
+        Route::post('/ventas/{venta}/anular', [VentaController::class, 'anular'])->name('ventas.anular');
+
+        // Usuarios del personal (administradores y empleados).
+        Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::get('/usuarios/create', [UsuarioController::class, 'create'])->name('usuarios.create');
+        Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::get('/usuarios/{usuario}/edit', [UsuarioController::class, 'edit'])->name('usuarios.edit');
+        Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+        Route::patch('/usuarios/{usuario}/toggle-activo', [UsuarioController::class, 'toggleActivo'])->name('usuarios.toggleActivo');
+
+        // Reportes de cartera e inventario (PDF, Excel y CSV): solo administrador.
+        Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
+        Route::get('/reportes/generar', [ReporteController::class, 'generar'])->name('reportes.generar');
+        Route::get('/reportes/{tipo}/{formato}', [ReporteController::class, 'descargar'])
+            ->whereIn('tipo', ['cartera', 'inventario', 'ventas'])
+            ->whereIn('formato', ['pdf', 'xlsx', 'csv'])
+            ->name('reportes.descargar');
     });
 });
 

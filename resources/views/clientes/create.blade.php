@@ -1,27 +1,28 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-text-100 leading-tight">
+        <div class="flex items-center gap-3">
+            <a href="{{ route('clientes.index') }}" class="text-text-200 hover:text-text-100" aria-label="Volver">
+                <x-icon name="arrow" class="w-5 h-5 rotate-180" />
+            </a>
             {{ __('Nuevo cliente') }}
-        </h2>
+        </div>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-bg-200 border border-bg-300 overflow-hidden shadow-sm sm:rounded-lg">
-                <form method="POST" action="{{ route('clientes.store') }}" class="p-6 space-y-6">
-                    @csrf
-
-                    @include('clientes.form', ['cliente' => null])
-
-                    <div class="flex items-center gap-3">
-                        <x-button-primary>{{ __('Guardar') }}</x-button-primary>
-                        <a href="{{ route('clientes.index') }}"
-                           class="inline-flex items-center px-4 py-2 bg-bg-200 border border-bg-300 text-sm font-medium rounded-md text-text-100 hover:bg-bg-300">
-                            {{ __('Cancelar') }}
-                        </a>
-                    </div>
-                </form>
+    <div class="max-w-3xl mx-auto">
+        <form method="POST" action="{{ route('clientes.store') }}"
+              class="bg-bg-200 border border-slate-900/5 rounded-3xl shadow-card p-6 sm:p-8 space-y-6">
+            @csrf
+            <div>
+                <h2 class="font-display text-xl font-bold">Datos del cliente</h2>
+                <p class="text-sm text-text-200 mt-1">Quien compre fiado debe estar registrado con su identificación.</p>
             </div>
-        </div>
+
+            @include('clientes._form', ['cliente' => null, 'puedeEditarCupo' => auth()->user()->isAdmin()])
+
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-900/5">
+                <a href="{{ route('clientes.index') }}" class="px-4 py-2 text-sm text-text-200 hover:text-text-100">Cancelar</a>
+                <x-button-primary class="py-3 px-6 normal-case tracking-normal text-sm">Guardar cliente</x-button-primary>
+            </div>
+        </form>
     </div>
 </x-app-layout>

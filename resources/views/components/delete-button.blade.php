@@ -9,7 +9,7 @@
 
 <div class="inline">
     <button type="button" onclick="document.getElementById('{{ $modalId }}').style.display='flex'"
-            class="text-red-700 hover:text-red-600 font-medium">
+            class="text-red-700 hover:text-red-700 font-medium">
         {{ $label }}
     </button>
 

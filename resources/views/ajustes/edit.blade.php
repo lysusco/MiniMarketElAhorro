@@ -61,7 +61,7 @@
                             </div>
                             <div class="flex justify-end">
                                 <button type="button" @click="addItem()"
-                                        class="px-4 py-2 bg-primary-100 text-text-100 text-sm font-medium rounded-md hover:bg-primary-200">
+                                        class="px-4 py-2 bg-primary-100 text-white text-sm font-medium rounded-md hover:bg-primary-200">
                                     {{ __('Agregar producto') }}
                                 </button>
                             </div>
@@ -89,7 +89,7 @@
                                             <td class="py-3 pe-4 text-end">
                                                 <input type="hidden" :name="'items['+index+'][producto_id]'" :value="item.producto_id" />
                                                 <button type="button" @click="removeItem(index)"
-                                                        class="text-red-700 hover:text-red-600 text-sm font-medium">
+                                                        class="text-red-700 hover:text-red-700 text-sm font-medium">
                                                     {{ __('Quitar') }}
                                                 </button>
                                             </td>
@@ -113,7 +113,7 @@
 
                     <div class="flex items-center gap-3">
                         <button type="submit" name="finalizar" value="0"
-                                class="inline-flex items-center px-4 py-2 bg-primary-100 text-text-100 text-sm font-medium rounded-md hover:bg-primary-200">
+                                class="inline-flex items-center px-4 py-2 bg-primary-100 text-white text-sm font-medium rounded-md hover:bg-primary-200">
                             {{ __('Guardar cambios') }}
                         </button>
                         @if ($ajuste->estado === \App\Models\Ajuste::ESTADO_EN_PROGRESO)

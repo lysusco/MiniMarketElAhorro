@@ -14,7 +14,7 @@ class ClienteDashboardController extends Controller
     {
         $cliente = $this->cliente($request);
 
-        $ventas = $cliente->ventas()->latest('id')->take(5)->get();
+        $ventas = $cliente->ventas()->vigentes()->latest('id')->take(5)->get();
         $abonos = Abono::whereHas('venta', fn ($q) => $q->where('cliente_id', $cliente->id))
             ->with('venta')
             ->latest('id')

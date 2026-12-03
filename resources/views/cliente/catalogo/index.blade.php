@@ -16,7 +16,7 @@
                         <option value="{{ $categoria->nombre }}" @selected(request('categoria') === $categoria->nombre)>{{ $categoria->nombre }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="px-4 py-2 bg-primary-100 text-text-100 rounded-md hover:bg-primary-200">{{ __('Buscar') }}</button>
+                <button type="submit" class="px-4 py-2 bg-primary-100 text-white rounded-md hover:bg-primary-200">{{ __('Buscar') }}</button>
             </form>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

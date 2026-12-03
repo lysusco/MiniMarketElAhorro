@@ -6,7 +6,7 @@
             </h2>
 
             <a href="{{ route('ajustes.create') }}"
-               class="inline-flex items-center px-4 py-2 bg-primary-100 text-text-100 text-sm font-medium rounded-md hover:bg-primary-200">
+               class="inline-flex items-center px-4 py-2 bg-primary-100 text-white text-sm font-medium rounded-md hover:bg-primary-200">
                 {{ __('Nuevo ajuste') }}
             </a>
         </div>
@@ -51,7 +51,7 @@
                                                 $clase = match ($ajuste->estado) {
                                                     \App\Models\Ajuste::ESTADO_ACTIVO => 'bg-green-100 text-green-700',
                                                     \App\Models\Ajuste::ESTADO_INACTIVO => 'bg-bg-300 text-text-200',
-                                                    default => 'bg-amber-100 text-amber-700',
+                                                    default => 'bg-amber-900/40 text-amber-700',
                                                 };
                                                 $label = match ($ajuste->estado) {
                                                     \App\Models\Ajuste::ESTADO_ACTIVO => 'Activo',
@@ -72,13 +72,13 @@
 
                                                 <form method="POST" action="{{ route('ajustes.finalizar', $ajuste) }}" class="inline ms-3">
                                                     @csrf
-                                                    <button type="submit" class="text-green-700 hover:text-green-600 font-medium">
+                                                    <button type="submit" class="text-green-700 hover:text-green-700 font-medium">
                                                         {{ __('Finalizar') }}
                                                     </button>
                                                 </form>
 
                                                 <button type="button" onclick="document.getElementById('inactivar-ajuste-{{ $ajuste->id }}').style.display='flex'"
-                                                        class="ms-3 text-amber-700 hover:text-amber-600 font-medium">
+                                                        class="ms-3 text-amber-700 hover:text-amber-700 font-medium">
                                                     {{ __('Inactivar') }}
                                                 </button>
 
@@ -109,7 +109,7 @@
                                                                     {{ __('Cancelar') }}
                                                                 </button>
                                                                 <button type="submit"
-                                                                        class="px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-500">
+                                                                        class="px-4 py-2 bg-amber-600 text-text-100 text-sm font-medium rounded-md hover:bg-amber-500">
                                                                     {{ __('Inactivar') }}
                                                                 </button>
                                                             </div>
@@ -118,7 +118,7 @@
                                                 </div>
                                             @elseif ($ajuste->estado === \App\Models\Ajuste::ESTADO_ACTIVO && auth()->user()->isAdmin())
                                                 <button type="button" onclick="document.getElementById('inactivar-ajuste-{{ $ajuste->id }}').style.display='flex'"
-                                                        class="text-amber-700 hover:text-amber-600 font-medium">
+                                                        class="text-amber-700 hover:text-amber-700 font-medium">
                                                     {{ __('Inactivar') }}
                                                 </button>
 
@@ -149,7 +149,7 @@
                                                                     {{ __('Cancelar') }}
                                                                 </button>
                                                                 <button type="submit"
-                                                                        class="px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-500">
+                                                                        class="px-4 py-2 bg-amber-600 text-text-100 text-sm font-medium rounded-md hover:bg-amber-500">
                                                                     {{ __('Inactivar') }}
                                                                 </button>
                                                             </div>

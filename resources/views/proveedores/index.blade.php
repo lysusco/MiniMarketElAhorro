@@ -6,7 +6,7 @@
             </h2>
 
             <a href="{{ route('proveedores.create') }}"
-               class="inline-flex items-center px-4 py-2 bg-primary-100 text-text-100 text-sm font-medium rounded-md hover:bg-primary-200">
+               class="inline-flex items-center px-4 py-2 bg-primary-100 text-white text-sm font-medium rounded-md hover:bg-primary-200">
                 {{ __('Nuevo proveedor') }}
             </a>
         </div>

@@ -1,1 +1,1 @@
-<img src="{{ asset('images/logo.png') }}" alt="{{ config('app.name', 'Minimercado') }}" {{ $attributes->merge(['class' => 'block h-9 w-auto']) }} />
+<img src="{{ asset('images/logo-mark.svg') }}" alt="{{ config('app.name', 'Minimercado') }}" {{ $attributes->merge(['class' => 'block h-9 w-auto']) }} />

@@ -1,16 +1,16 @@
 @props(['title' => null])
 
-<div {{ $attributes->merge(['class' => 'bg-bg-200 border border-bg-300 rounded-lg overflow-hidden']) }}>
+<div {{ $attributes->merge(['class' => 'bg-bg-200 border border-slate-900/5 rounded-2xl overflow-hidden shadow-card']) }}>
     @if (isset($header) || $title)
-        <div class="px-4 py-3 border-b border-bg-300">
+        <div class="px-5 py-4 border-b border-slate-900/5">
             @isset($header)
                 {{ $header }}
             @else
-                <span class="font-semibold text-text-100">{{ $title }}</span>
+                <span class="font-display font-semibold text-text-100">{{ $title }}</span>
             @endisset
         </div>
     @endif
-    <div class="p-4">
+    <div class="p-5">
         {{ $slot }}
     </div>
 </div>

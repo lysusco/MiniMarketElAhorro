@@ -49,6 +49,12 @@ class LoginRequest extends FormRequest
             ->orWhere('identificacion', $login)
             ->first();
 
+        if ($user && ! $user->activo) {
+            throw ValidationException::withMessages([
+                'login' => 'Tu cuenta está desactivada. Contacta al administrador.',
+            ]);
+        }
+
         if (! $user || ! Auth::attempt(
             ['email' => $user->email, 'password' => $this->string('password')->toString()],
             $this->boolean('remember')

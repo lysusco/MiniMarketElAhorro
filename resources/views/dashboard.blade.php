@@ -1,137 +1,210 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-text-100 leading-tight">
-            {{ __('Panel principal') }}
-        </h2>
+        {{ __('Panel principal') }}
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    @php
+        $nombre = explode(' ', auth()->user()->name)[0] ?? '';
+        $hora = now()->hour;
+        $saludo = $hora < 12 ? 'Buenos días' : ($hora < 19 ? 'Buenas tardes' : 'Buenas noches');
+    @endphp
 
-            <!-- Indicadores generales -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Productos activos -->
-                <div class="bg-bg-200 border border-bg-300 overflow-hidden sm:rounded-lg">
-                    <div class="p-5">
-                        <div class="text-sm font-medium text-text-200">{{ __('Productos activos') }}</div>
-                        <div class="mt-1 text-3xl font-semibold text-text-100">{{ $productosActivos }}</div>
-                    </div>
+    <div class="max-w-7xl mx-auto space-y-8">
+
+        <!-- Encabezado -->
+        <section class="relative overflow-hidden rounded-3xl border border-slate-900/5 bg-gradient-to-br from-primary-100/35 via-bg-200 to-accent-100/25 p-6 sm:p-8 shadow-card">
+            <div class="absolute inset-0 dot-grid opacity-60 pointer-events-none"></div>
+            <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-primary-200/20 blur-3xl pointer-events-none"></div>
+
+            <div class="relative flex flex-col lg:flex-row lg:items-center gap-6">
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm text-primary-300 font-medium">{{ $saludo }}, {{ $nombre }}</p>
+                    <h2 class="font-display text-3xl sm:text-4xl font-extrabold mt-1 leading-tight">
+                        @if ($ventasHoyCantidad > 0)
+                            Hoy llevan <span class="text-primary-300">{{ $ventasHoyCantidad }} {{ $ventasHoyCantidad === 1 ? 'venta' : 'ventas' }}</span>
+                        @else
+                            Todo listo para el primer cliente del día
+                        @endif
+                    </h2>
+                    <p class="mt-2 text-text-200">
+                        Ventas de hoy por <span class="cifra text-text-100 font-semibold">${{ number_format($ventasHoyTotal, 0, ',', '.') }}</span>
+                        @if ($carteraPendiente > 0)
+                            · Por cobrar a <span class="text-sol-200 font-semibold">{{ $clientesConDeuda }}</span> {{ $clientesConDeuda === 1 ? 'cliente' : 'clientes' }}
+                        @endif
+                    </p>
                 </div>
 
-                <!-- Productos con stock bajo -->
-                <div class="bg-bg-200 border border-bg-300 overflow-hidden sm:rounded-lg">
-                    <div class="p-5">
-                        <div class="text-sm font-medium text-text-200">{{ __('Stock bajo') }}</div>
-                        <div class="mt-1 text-3xl font-semibold {{ $productosStockBajo > 0 ? 'text-red-700' : 'text-text-100' }}">
-                            {{ $productosStockBajo }}
-                        </div>
-                        <div class="mt-1 text-xs text-text-200">{{ __('Productos en o bajo el mínimo') }}</div>
-                    </div>
-                </div>
-
-                <!-- Ventas de hoy -->
-                <div class="bg-bg-200 border border-bg-300 overflow-hidden sm:rounded-lg">
-                    <div class="p-5">
-                        <div class="text-sm font-medium text-text-200">{{ __('Ventas de hoy') }}</div>
-                        <div class="mt-1 text-3xl font-semibold text-text-100">{{ $ventasHoyCantidad }}</div>
-                        <div class="mt-1 text-xs text-text-200">
-                            {{ __('Total:') }} ${{ number_format($ventasHoyTotal, 0, ',', '.') }}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Cartera pendiente -->
-                <div class="bg-bg-200 border border-bg-300 overflow-hidden sm:rounded-lg">
-                    <div class="p-5">
-                        <div class="text-sm font-medium text-text-200">{{ __('Cartera pendiente') }}</div>
-                        <div class="mt-1 text-3xl font-semibold {{ $carteraPendiente > 0 ? 'text-amber-700' : 'text-text-100' }}">
-                            ${{ number_format($carteraPendiente, 0, ',', '.') }}
-                        </div>
-                        <div class="mt-1 text-xs text-text-200">{{ __('Saldo fiado de los clientes') }}</div>
-                    </div>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ route('ventas.create') }}"
+                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary-100 hover:bg-primary-200 font-semibold text-sm shadow-lg shadow-primary-100/30 transition text-white">
+                        <x-icon name="plus" class="w-4 h-4" /> Nueva venta
+                    </a>
+                    <a href="{{ route('clientes.index') }}"
+                       class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900/5 hover:bg-slate-900/10 ring-1 ring-slate-900/10 font-semibold text-sm transition">
+                        <x-icon name="users" class="w-4 h-4" /> Fiado y cartera
+                    </a>
                 </div>
             </div>
+        </section>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Últimas ventas -->
-                <div class="bg-bg-200 border border-bg-300 overflow-hidden sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold text-text-100">{{ __('Últimas ventas') }}</h3>
+        <!-- Indicadores -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <x-stat label="Ventas de hoy" :value="$ventasHoyCantidad" icon="receipt" tono="emerald"
+                    :detalle="'$ '.number_format($ventasHoyTotal, 0, ',', '.').' vendidos'" />
+            <x-stat label="Cartera fiada" :value="'$ '.number_format($carteraPendiente, 0, ',', '.')" icon="wallet" tono="sol"
+                    :detalle="$clientesConDeuda.' '.($clientesConDeuda === 1 ? 'cliente debe' : 'clientes deben')" />
+            <x-stat label="Productos activos" :value="$productosActivos" icon="box" tono="sky"
+                    :detalle="$productosStockBajo.' con stock bajo'" />
+            <x-stat label="Por reponer" :value="$productosStockBajo" icon="alert" :tono="$productosStockBajo > 0 ? 'coral' : 'emerald'"
+                    detalle="Stock igual o menor al mínimo" />
+        </section>
 
-                        <div class="mt-4 overflow-x-auto">
-                            <table class="min-w-full divide-y divide-bg-300 text-sm">
-                                <thead>
-                                    <tr class="text-left text-text-200">
-                                        <th class="py-2 pe-4 font-medium">{{ __('N.º') }}</th>
-                                        <th class="py-2 pe-4 font-medium">{{ __('Fecha') }}</th>
-                                        <th class="py-2 pe-4 font-medium">{{ __('Cliente') }}</th>
-                                        <th class="py-2 pe-4 font-medium">{{ __('Tipo') }}</th>
-                                        <th class="py-2 pe-4 font-medium text-end">{{ __('Total') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-bg-300">
-                                    @forelse ($ultimasVentas as $venta)
-                                        <tr class="hover:bg-bg-300/40">
-                                            <td class="py-2 pe-4 text-text-100">#{{ $venta->id }}</td>
-                                            <td class="py-2 pe-4 text-text-200">{{ $venta->fecha->format('d/m/Y') }}</td>
-                                            <td class="py-2 pe-4 text-text-200">
-                                                {{ $venta->cliente->nombre ?? __('Venta de mostrador') }}
-                                            </td>
-                                            <td class="py-2 pe-4">
-                                                @if ($venta->tipo_venta === 'fiado')
-                                                    <x-badge variant="warning">{{ __('Fiado') }}</x-badge>
-                                                @else
-                                                    <x-badge variant="success">{{ __('Contado') }}</x-badge>
-                                                @endif
-                                            </td>
-                                            <td class="py-2 pe-4 text-text-100 text-end">${{ number_format($venta->total, 0, ',', '.') }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5" class="py-4 text-center text-text-200">{{ __('Aún no hay ventas registradas.') }}</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+            <!-- Últimas ventas -->
+            <x-card class="xl:col-span-2">
+                <x-slot name="header">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-semibold text-lg">Últimas ventas</h3>
+                        <a href="{{ route('ventas.index') }}" class="text-xs font-medium text-accent-200 hover:text-text-100 inline-flex items-center gap-1">
+                            Ver todas <x-icon name="arrow" class="w-3.5 h-3.5" />
+                        </a>
                     </div>
+                </x-slot>
+
+                <div class="overflow-x-auto -mx-5">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-text-200 text-xs uppercase tracking-wider">
+                                <th class="py-2 px-5 font-medium">Venta</th>
+                                <th class="py-2 pe-4 font-medium">Fecha</th>
+                                <th class="py-2 pe-4 font-medium">Cliente</th>
+                                <th class="py-2 pe-4 font-medium">Pago</th>
+                                <th class="py-2 px-5 font-medium text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-900/5">
+                            @forelse ($ultimasVentas as $venta)
+                                <tr class="hover:bg-slate-900/[0.03] transition">
+                                    <td class="py-3 px-5">
+                                        <a href="{{ route('ventas.show', $venta) }}" class="font-semibold text-text-100 hover:text-primary-300">#{{ $venta->id }}</a>
+                                    </td>
+                                    <td class="py-3 pe-4 text-text-200">{{ $venta->fecha->format('d/m/Y') }}</td>
+                                    <td class="py-3 pe-4 text-text-200">{{ $venta->cliente->nombre ?? 'Mostrador' }}</td>
+                                    <td class="py-3 pe-4">
+                                        @if ($venta->esAnulada())
+                                            <x-badge variant="danger">Anulada</x-badge>
+                                        @elseif ($venta->tipo_venta === 'fiado')
+                                            <x-badge variant="warning">Fiado</x-badge>
+                                        @else
+                                            <x-badge variant="success">Contado</x-badge>
+                                        @endif
+                                    </td>
+                                    <td class="py-3 px-5 text-end cifra font-semibold text-text-100">${{ number_format($venta->total, 0, ',', '.') }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="py-10 text-center text-text-200">
+                                        Aún no hay ventas registradas.
+                                        <a href="{{ route('ventas.create') }}" class="block mt-2 text-primary-300 hover:text-text-100 font-medium">Registrar la primera venta</a>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
+            </x-card>
 
-                <!-- Productos con stock bajo -->
-                <div class="bg-bg-200 border border-bg-300 overflow-hidden sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold text-text-100">{{ __('Productos por reponer') }}</h3>
-                        <p class="mt-1 text-sm text-text-200">{{ __('Stock igual o menor al mínimo definido (RF-11).') }}</p>
-
-                        <div class="mt-4 overflow-x-auto">
-                            <table class="min-w-full divide-y divide-bg-300 text-sm">
-                                <thead>
-                                    <tr class="text-left text-text-200">
-                                        <th class="py-2 pe-4 font-medium">{{ __('Producto') }}</th>
-                                        <th class="py-2 pe-4 font-medium">{{ __('Categoría') }}</th>
-                                        <th class="py-2 pe-4 font-medium text-end">{{ __('Stock') }}</th>
-                                        <th class="py-2 pe-4 font-medium text-end">{{ __('Mínimo') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-bg-300">
-                                    @forelse ($stockBajo as $producto)
-                                        <tr class="hover:bg-bg-300/40">
-                                            <td class="py-2 pe-4 text-text-100">{{ $producto->nombre }}</td>
-                                            <td class="py-2 pe-4 text-text-200">{{ $producto->categoria->nombre }}</td>
-                                            <td class="py-2 pe-4 text-end font-semibold text-red-700">{{ $producto->stock_actual }}</td>
-                                            <td class="py-2 pe-4 text-end text-text-200">{{ $producto->stock_minimo }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="4" class="py-4 text-center text-text-200">{{ __('Todos los productos tienen existencias suficientes.') }}</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+            <!-- Mayores deudores -->
+            <x-card>
+                <x-slot name="header">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-semibold text-lg">Quién debe más</h3>
+                        <a href="{{ route('clientes.index', ['con_saldo' => 1]) }}" class="text-xs font-medium text-accent-200 hover:text-text-100">Ver todos</a>
                     </div>
+                </x-slot>
+
+                <ul class="space-y-4">
+                    @forelse ($mayoresDeudores as $cliente)
+                        @php
+                            $uso = $cliente->limite_credito > 0 ? min(100, ($cliente->saldo / $cliente->limite_credito) * 100) : 100;
+                            $claseBarra = $uso >= 90 ? 'critico' : ($uso >= 60 ? 'alto' : '');
+                        @endphp
+                        <li>
+                            <a href="{{ route('clientes.show', $cliente) }}" class="block group">
+                                <div class="flex items-center justify-between gap-3 text-sm">
+                                    <span class="font-medium text-text-100 truncate group-hover:text-primary-300">{{ $cliente->nombre }}</span>
+                                    <span class="cifra font-semibold text-sol-200 shrink-0">${{ number_format($cliente->saldo, 0, ',', '.') }}</span>
+                                </div>
+                                <div class="barra-cupo mt-2"><span class="{{ $claseBarra }}" style="width: {{ $uso }}%"></span></div>
+                                <p class="mt-1 text-[11px] text-text-200">{{ round($uso) }}% del cupo usado</p>
+                            </a>
+                        </li>
+                    @empty
+                        <li class="py-8 text-center text-sm text-text-200">Nadie tiene saldo pendiente. ¡Buen trabajo!</li>
+                    @endforelse
+                </ul>
+            </x-card>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Por reponer -->
+            <x-card>
+                <x-slot name="header">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-semibold text-lg">Por reponer</h3>
+                            <p class="text-xs text-text-200">Stock igual o menor al mínimo definido</p>
+                        </div>
+                        <a href="{{ route('productos.index', ['stock_bajo' => 1]) }}" class="text-xs font-medium text-accent-200 hover:text-text-100">Ver productos</a>
+                    </div>
+                </x-slot>
+
+                <ul class="divide-y divide-slate-900/5">
+                    @forelse ($stockBajo as $producto)
+                        <li class="flex items-center justify-between gap-4 py-3">
+                            <div class="min-w-0">
+                                <p class="font-medium text-text-100 truncate">{{ $producto->nombre }}</p>
+                                <p class="text-xs text-text-200">{{ $producto->categoria?->nombre ?? 'Sin categoría' }}</p>
+                            </div>
+                            <div class="text-end shrink-0">
+                                <span class="inline-flex items-center rounded-lg bg-rose-500/15 text-rose-700 px-2.5 py-1 text-sm font-bold">{{ $producto->stock_actual }}</span>
+                                <p class="text-[11px] text-text-200 mt-1">mínimo {{ $producto->stock_minimo }}</p>
+                            </div>
+                        </li>
+                    @empty
+                        <li class="py-8 text-center text-sm text-text-200">Todos los productos tienen existencias suficientes.</li>
+                    @endforelse
+                </ul>
+            </x-card>
+
+            <!-- Accesos rápidos -->
+            <x-card title="Accesos rápidos">
+                <div class="grid grid-cols-2 gap-3">
+                    @foreach ([
+                        ['ventas.create', 'Nueva venta', 'cart', 'emerald'],
+                        ['clientes.create', 'Nuevo cliente', 'users', 'sky'],
+                        ['compras.create', 'Registrar entrada', 'inbox', 'sky'],
+                        ['reportes.index', 'Descargar reportes', 'download', 'sol'],
+                    ] as [$ruta, $texto, $icono, $tono])
+                        @if ($ruta !== 'reportes.index' || auth()->user()->isAdmin())
+                            <a href="{{ route($ruta) }}"
+                               class="group rounded-2xl p-4 bg-slate-900/[0.03] hover:bg-slate-900/[0.07] ring-1 ring-slate-900/5 hover:ring-slate-900/15 transition">
+                                <span class="grid place-items-center w-10 h-10 rounded-xl mb-3 ring-1 ring-slate-900/10
+                                    {{ $tono === 'emerald' ? 'bg-emerald-400/15 text-emerald-700' : '' }}
+                                    {{ $tono === 'sky' ? 'bg-sky-400/15 text-sky-700' : '' }}
+                                    {{ $tono === 'sol' ? 'bg-amber-400/15 text-amber-700' : '' }}">
+                                    <x-icon :name="$icono" class="w-5 h-5" />
+                                </span>
+                                <p class="font-semibold text-sm text-text-100">{{ $texto }}</p>
+                                <p class="text-xs text-text-200 mt-0.5 inline-flex items-center gap-1 group-hover:text-primary-300">
+                                    Abrir <x-icon name="arrow" class="w-3 h-3" />
+                                </p>
+                            </a>
+                        @endif
+                    @endforeach
                 </div>
-            </div>
+            </x-card>
         </div>
     </div>
 </x-app-layout>

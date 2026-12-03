@@ -2,106 +2,135 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreAccesoClienteRequest;
 use App\Http\Requests\StoreClienteRequest;
 use App\Http\Requests\UpdateClienteRequest;
 use App\Models\Cliente;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ClienteController extends Controller
 {
-    /**
-     * Listado de clientes con búsqueda por nombre o identificación.
-     */
     public function index(Request $request): View
     {
-        $buscar = $request->input('buscar');
+        $this->authorize('viewAny', Cliente::class);
 
         $clientes = Cliente::query()
-            ->when($buscar, function ($query, $buscar) {
-                $query->where(function ($q) use ($buscar) {
-                    $q->where('nombre', 'like', "%{$buscar}%")
-                        ->orWhere('identificacion', 'like', "%{$buscar}%");
-                });
+            ->when($request->filled('buscar'), function ($q) use ($request) {
+                $termino = '%'.$request->buscar.'%';
+                $q->where(fn ($sub) => $sub->where('nombre', 'like', $termino)
+                    ->orWhere('identificacion', 'like', $termino));
             })
+            ->when($request->boolean('con_saldo'), fn ($q) => $q->where('saldo', '>', 0))
+            ->orderByDesc('saldo')
             ->orderBy('nombre')
-            ->paginate(10)
+            ->paginate(12)
             ->withQueryString();
 
-        return view('clientes.index', compact('clientes'));
+        $resumen = [
+            'clientes' => Cliente::count(),
+            'con_saldo' => Cliente::where('saldo', '>', 0)->count(),
+            'cartera' => (float) Cliente::sum('saldo'),
+        ];
+
+        return view('clientes.index', compact('clientes', 'resumen'));
     }
 
-    /**
-     * Formulario de creación.
-     */
     public function create(): View
     {
+        $this->authorize('create', Cliente::class);
+
         return view('clientes.create');
     }
 
-    /**
-     * Registra un nuevo cliente.
-     *
-     * Solo el administrador puede definir el límite de crédito;
-     * si lo envía un empleado, se ignora y queda en 0.
-     */
     public function store(StoreClienteRequest $request): RedirectResponse
     {
-        $data = $request->validated();
-        $data['limite_credito'] = $request->user()->isAdmin()
-            ? ($data['limite_credito'] ?? 0)
-            : 0;
+        $this->authorize('create', Cliente::class);
 
-        Cliente::create($data);
+        $datos = $request->validated();
 
-        return redirect()->route('clientes.index')
-            ->with('success', 'Cliente creado correctamente.');
+        // Solo el administrador define el cupo; un empleado crea el cliente con cupo 0.
+        if (! $request->user()->isAdmin()) {
+            $datos['limite_credito'] = 0;
+        }
+
+        $cliente = Cliente::create($datos + ['saldo' => 0, 'activo' => true]);
+
+        return redirect()->route('clientes.show', $cliente)
+            ->with('success', 'Cliente registrado correctamente.');
     }
 
-    /**
-     * Formulario de edición.
-     */
+    public function show(Cliente $cliente): View
+    {
+        $this->authorize('view', $cliente);
+
+        $ventas = $cliente->ventas()
+            ->with('abonos')
+            ->latest('fecha')
+            ->latest('id')
+            ->paginate(10);
+
+        return view('clientes.show', compact('cliente', 'ventas'));
+    }
+
     public function edit(Cliente $cliente): View
     {
+        $this->authorize('update', $cliente);
+
         return view('clientes.edit', compact('cliente'));
     }
 
-    /**
-     * Actualiza un cliente.
-     *
-     * Solo el administrador puede modificar el límite de crédito;
-     * si lo envía un empleado, se ignora y se conserva el valor anterior.
-     */
     public function update(UpdateClienteRequest $request, Cliente $cliente): RedirectResponse
     {
-        $data = $request->validated();
+        $this->authorize('update', $cliente);
 
-        if (! $request->user()->isAdmin()) {
-            // El empleado no puede modificar el límite de crédito: se conserva el valor anterior.
-            unset($data['limite_credito']);
-        } elseif (array_key_exists('limite_credito', $data)) {
-            // Un límite vacío equivale a 0 (sin crédito).
-            $data['limite_credito'] = $data['limite_credito'] ?? 0;
-        }
+        $cliente->update($request->validated());
 
-        $cliente->update($data);
+        return redirect()->route('clientes.show', $cliente)
+            ->with('success', 'Datos del cliente actualizados.');
+    }
 
-        return redirect()->route('clientes.index')
-            ->with('success', 'Cliente actualizado correctamente.');
+    public function toggleActivo(Cliente $cliente): RedirectResponse
+    {
+        $this->authorize('toggleActivo', $cliente);
+
+        $cliente->update(['activo' => ! $cliente->activo]);
+
+        return redirect()->route('clientes.show', $cliente)
+            ->with('success', $cliente->activo ? 'Cliente activado.' : 'Cliente desactivado: no podrá comprar fiado.');
     }
 
     /**
-     * Activa o desactiva un cliente.
-     *
-     * Regla de negocio 13: los clientes no se eliminan físicamente;
-     * se desactivan para impedir nuevas operaciones.
+     * Crea la cuenta con la que el cliente entra al portal (rol cliente).
      */
-    public function toggleActivo(Cliente $cliente): RedirectResponse
+    public function crearAcceso(StoreAccesoClienteRequest $request, Cliente $cliente): RedirectResponse
     {
-        $cliente->update(['activo' => ! $cliente->activo]);
+        $this->authorize('crearAcceso', $cliente);
 
-        return redirect()->route('clientes.index')
-            ->with('success', $cliente->activo ? 'Cliente activado correctamente.' : 'Cliente desactivado correctamente.');
+        if ($cliente->user_id) {
+            return redirect()->route('clientes.show', $cliente)
+                ->with('error', 'Este cliente ya tiene acceso al portal.');
+        }
+
+        if (User::where('identificacion', $cliente->identificacion)->exists()) {
+            return redirect()->route('clientes.show', $cliente)
+                ->with('error', 'Ya existe un usuario con la identificación de este cliente. Revisa la lista de usuarios.');
+        }
+
+        $usuario = User::create([
+            'name' => $cliente->nombre,
+            'email' => $request->validated('email'),
+            'identificacion' => $cliente->identificacion,
+            'password' => $request->validated('password'),
+            'role' => User::ROLE_CLIENTE,
+            'activo' => true,
+        ]);
+
+        $cliente->update(['user_id' => $usuario->id]);
+
+        return redirect()->route('clientes.show', $cliente)
+            ->with('success', 'Acceso creado. El cliente puede entrar con su correo o con su identificación.');
     }
 }

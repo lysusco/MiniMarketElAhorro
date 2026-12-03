@@ -2,10 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Categoria;
 use App\Models\Cliente;
+use App\Models\Producto;
 use App\Models\User;
 use App\Models\Venta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class ReportesTest extends TestCase
@@ -14,126 +18,156 @@ class ReportesTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create([
-            'role' => User::ROLE_ADMIN,
-            'activo' => true,
-        ]);
+        return User::factory()->create(['role' => User::ROLE_ADMIN, 'activo' => true]);
     }
 
     private function empleado(): User
     {
-        return User::factory()->create([
-            'role' => User::ROLE_EMPLEADO,
+        return User::factory()->create(['role' => User::ROLE_EMPLEADO, 'activo' => true]);
+    }
+
+    private function datosDeCartera(): void
+    {
+        $admin = $this->admin();
+        $categoria = Categoria::create(['nombre' => 'Abarrotes', 'activo' => true]);
+
+        Producto::create([
+            'categoria_id' => $categoria->id,
+            'nombre' => 'Panela ñandú',
+            'codigo' => 'PAN-1',
+            'precio_compra' => 1000,
+            'precio_venta' => 1500,
+            'stock_actual' => 4,
+            'stock_minimo' => 5,
             'activo' => true,
+        ]);
+
+        $cliente = Cliente::create([
+            'nombre' => 'María Pérez',
+            'identificacion' => '1098765432',
+            'limite_credito' => 100000,
+            'saldo' => 12000,
+            'activo' => true,
+        ]);
+
+        Venta::create([
+            'cliente_id' => $cliente->id,
+            'user_id' => $admin->id,
+            'fecha' => now()->toDateString(),
+            'tipo_venta' => 'fiado',
+            'subtotal' => 12000,
+            'total' => 12000,
+            'estado' => 'pendiente',
         ]);
     }
 
-    /**
-     * Creación directa de una venta con los modelos (los reportes son de
-     * solo lectura y no dependen del registro de ventas).
-     */
-    private function ventaDe(User $usuario, array $atributos = []): Venta
+    public function test_el_administrador_descarga_la_cartera_en_csv_con_separador_punto_y_coma(): void
     {
-        return Venta::create(array_merge([
-            'user_id' => $usuario->id,
-            'fecha' => now()->toDateString(),
-            'tipo_venta' => Venta::TIPO_CONTADO,
-            'subtotal' => 0,
-            'descuento' => 0,
-            'total' => 0,
-            'estado' => Venta::ESTADO_PAGADA,
-        ], $atributos));
+        $this->datosDeCartera();
+
+        $respuesta = $this->actingAs($this->admin())->get(route('reportes.descargar', ['tipo' => 'cartera', 'formato' => 'csv']));
+
+        $respuesta->assertOk();
+        $this->assertStringContainsString('text/csv', $respuesta->headers->get('Content-Type'));
+        $contenido = $respuesta->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $contenido, 'El CSV debe incluir BOM para que Excel lea las tildes.');
+        $this->assertStringContainsString('María Pérez', $contenido);
+        $this->assertStringContainsString('Cliente;Identificación', $contenido);
+        $this->assertStringContainsString('12000,00', $contenido);
     }
 
-    private function cliente(array $atributos = []): Cliente
+    public function test_un_texto_que_parece_formula_se_exporta_como_texto(): void
     {
-        return Cliente::create(array_merge([
-            'nombre' => 'Cliente de prueba',
-            'identificacion' => 'CC-R-'.uniqid(),
+        $categoria = Categoria::create(['nombre' => 'Varios', 'activo' => true]);
+        Producto::create([
+            'categoria_id' => $categoria->id,
+            'nombre' => '=HYPERLINK("http://ejemplo.com")',
+            'codigo' => 'FX-1',
+            'precio_compra' => 100,
+            'precio_venta' => 200,
+            'stock_actual' => 3,
+            'stock_minimo' => 1,
             'activo' => true,
-        ], $atributos));
-    }
-
-    public function test_el_admin_ve_el_reporte_de_ventas_por_fecha(): void
-    {
+        ]);
         $admin = $this->admin();
-        $ayer = now()->subDay()->toDateString();
-        $hoy = now()->toDateString();
 
-        $ventaAnterior = $this->ventaDe($admin, ['fecha' => $ayer, 'subtotal' => 900, 'total' => 900]);
-        $ventaHoy = $this->ventaDe($admin, ['fecha' => $hoy, 'subtotal' => 1500, 'total' => 1500]);
+        // CSV: se antepone un apóstrofo para que Excel no lo ejecute.
+        $csv = $this->actingAs($admin)
+            ->get(route('reportes.descargar', ['tipo' => 'inventario', 'formato' => 'csv']))
+            ->streamedContent();
+        $this->assertStringContainsString("'=HYPERLINK", $csv);
 
-        $this->actingAs($admin)
-            ->get("/reportes/ventas?fecha_desde={$hoy}&fecha_hasta={$hoy}")
-            ->assertOk()
-            ->assertSee('Venta #')
-            ->assertSee('Venta #'.$ventaHoy->id)
-            ->assertDontSee('Venta #'.$ventaAnterior->id)
-            ->assertSee('1,500')
-            // Los totales del rango excluyen ventas fuera del rango (900 + 1,500 = 2,400 sin filtrar).
-            ->assertDontSee('2,400');
+        // Excel: la celda queda guardada como texto, no como fórmula.
+        $xlsx = $this->actingAs($admin)
+            ->get(route('reportes.descargar', ['tipo' => 'inventario', 'formato' => 'xlsx']))
+            ->streamedContent();
+        $ruta = tempnam(sys_get_temp_dir(), 'inv').'.xlsx';
+        file_put_contents($ruta, $xlsx);
 
-        $this->actingAs($admin)
-            ->get('/reportes/ventas')
-            ->assertOk()
-            ->assertSee('Venta #'.$ventaHoy->id)
-            ->assertSee('Venta #'.$ventaAnterior->id);
+        $celda = IOFactory::load($ruta)->getActiveSheet()->getCell('B2');
+        $this->assertSame('=HYPERLINK("http://ejemplo.com")', $celda->getValue());
+        $this->assertSame(DataType::TYPE_STRING, $celda->getDataType());
+
+        @unlink($ruta);
     }
 
-    public function test_el_reporte_de_cartera_lista_solo_clientes_con_saldo_pendiente(): void
+    public function test_el_administrador_descarga_el_inventario_en_excel(): void
     {
-        $this->cliente(['nombre' => 'Cliente Con Deuda', 'limite_credito' => 8000, 'saldo' => 5000]);
-        $this->cliente(['nombre' => 'Cliente Sin Deuda', 'saldo' => 0]);
+        $this->datosDeCartera();
 
-        $this->actingAs($this->admin())
-            ->get('/reportes/cartera')
-            ->assertOk()
-            ->assertSee('5,000')
-            ->assertDontSee('Cliente Sin Deuda');
+        $respuesta = $this->actingAs($this->admin())->get(route('reportes.descargar', ['tipo' => 'inventario', 'formato' => 'xlsx']));
+
+        $respuesta->assertOk();
+        $this->assertStringContainsString('spreadsheetml', $respuesta->headers->get('Content-Type'));
+        $this->assertStringContainsString('.xlsx', $respuesta->headers->get('Content-Disposition'));
+        // Un .xlsx es un zip: empieza con la firma PK.
+        $this->assertStringStartsWith('PK', $respuesta->streamedContent());
     }
 
-    public function test_cartera_muestra_el_credito_disponible(): void
+    public function test_el_administrador_descarga_la_cartera_en_pdf(): void
     {
-        $this->cliente(['nombre' => 'Cliente Con Credito', 'limite_credito' => 10000, 'saldo' => 4000]);
+        $this->datosDeCartera();
 
-        $this->actingAs($this->admin())
-            ->get('/reportes/cartera')
-            ->assertOk()
-            ->assertSee('6,000');
+        $respuesta = $this->actingAs($this->admin())->get(route('reportes.descargar', ['tipo' => 'cartera', 'formato' => 'pdf']));
+
+        $respuesta->assertOk();
+        $this->assertSame('application/pdf', $respuesta->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $respuesta->getContent());
     }
 
-    public function test_el_empleado_no_puede_ver_los_reportes(): void
+    public function test_el_inventario_en_pdf_tambien_se_genera(): void
+    {
+        $this->datosDeCartera();
+
+        $respuesta = $this->actingAs($this->admin())->get(route('reportes.descargar', ['tipo' => 'inventario', 'formato' => 'pdf']));
+
+        $respuesta->assertOk();
+        $this->assertStringStartsWith('%PDF', $respuesta->getContent());
+    }
+
+    public function test_el_empleado_no_puede_ver_ni_descargar_reportes(): void
     {
         $empleado = $this->empleado();
 
-        $this->actingAs($empleado)->get('/reportes/ventas')->assertStatus(403);
-        $this->actingAs($empleado)->get('/reportes/cartera')->assertStatus(403);
+        $this->actingAs($empleado)->get(route('reportes.index'))->assertForbidden();
+        $this->actingAs($empleado)->get(route('reportes.descargar', ['tipo' => 'cartera', 'formato' => 'csv']))->assertForbidden();
     }
 
-    public function test_el_reporte_de_ventas_muestra_los_totales(): void
+    public function test_tipos_y_formatos_desconocidos_responden_404(): void
     {
         $admin = $this->admin();
-        $hoy = now()->toDateString();
 
-        $this->ventaDe($admin, [
-            'fecha' => $hoy,
-            'tipo_venta' => Venta::TIPO_CONTADO,
-            'subtotal' => 3000,
-            'total' => 3000,
-        ]);
+        $this->actingAs($admin)->get('/reportes/usuarios/csv')->assertNotFound();
+        $this->actingAs($admin)->get('/reportes/cartera/docx')->assertNotFound();
+    }
 
-        $this->ventaDe($admin, [
-            'cliente_id' => $this->cliente(['limite_credito' => 10000, 'saldo' => 0])->id,
-            'fecha' => $hoy,
-            'tipo_venta' => Venta::TIPO_FIADO,
-            'subtotal' => 2000,
-            'total' => 2000,
-            'estado' => Venta::ESTADO_PENDIENTE,
-        ]);
-
-        $this->actingAs($admin)
-            ->get('/reportes/ventas')
+    public function test_la_pagina_de_reportes_tiene_el_formulario_para_generar_cada_reporte(): void
+    {
+        $this->actingAs($this->admin())->get(route('reportes.index'))
             ->assertOk()
-            ->assertSee('5,000');
+            ->assertSee('action="'.route('reportes.generar').'"', false)
+            ->assertSee('value="ventas"', false)
+            ->assertSee('value="cartera"', false)
+            ->assertSee('value="inventario"', false);
     }
 }

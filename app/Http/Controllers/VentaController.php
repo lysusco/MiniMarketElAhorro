@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AnularVentaRequest;
 use App\Http\Requests\StoreVentaRequest;
 use App\Models\Cliente;
+use App\Models\DetalleVenta;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
 use App\Models\Venta;
@@ -18,18 +20,12 @@ class VentaController extends Controller
     public function index(Request $request): View
     {
         $ventas = Venta::with(['cliente', 'user'])
-            ->when($request->filled('fecha_desde'), function ($query) use ($request) {
-                $query->whereDate('fecha', '>=', $request->fecha_desde);
-            })
-            ->when($request->filled('fecha_hasta'), function ($query) use ($request) {
-                $query->whereDate('fecha', '<=', $request->fecha_hasta);
-            })
-            ->when($request->filled('tipo_venta'), function ($query) use ($request) {
-                $query->where('tipo_venta', $request->tipo_venta);
-            })
-            ->orderByDesc('fecha')
-            ->orderByDesc('id')
-            ->paginate(10)
+            ->when($request->filled('tipo'), fn ($q) => $q->where('tipo_venta', $request->tipo))
+            ->when($request->filled('desde'), fn ($q) => $q->whereDate('fecha', '>=', $request->desde))
+            ->when($request->filled('hasta'), fn ($q) => $q->whereDate('fecha', '<=', $request->hasta))
+            ->latest('fecha')
+            ->latest('id')
+            ->paginate(15)
             ->withQueryString();
 
         return view('ventas.index', compact('ventas'));
@@ -37,152 +33,234 @@ class VentaController extends Controller
 
     public function create(): View
     {
-        $productos = Producto::where('activo', true)->orderBy('nombre')->get();
-        $clientes = Cliente::where('activo', true)->orderBy('nombre')->get();
+        $productos = Producto::with('categoria:id,nombre')
+            ->where('activo', true)
+            ->orderBy('nombre')
+            ->get()
+            ->map(fn (Producto $p) => [
+                'id' => $p->id,
+                'codigo' => $p->codigo,
+                'nombre' => $p->nombre,
+                'categoria' => $p->categoria?->nombre ?? 'Sin categoría',
+                'precio' => (float) $p->precio_venta,
+                'stock' => (int) $p->stock_actual,
+            ])
+            ->values();
 
-        return view('ventas.create', compact('productos', 'clientes'));
+        $clientes = Cliente::where('activo', true)
+            ->orderBy('nombre')
+            ->get()
+            ->map(fn (Cliente $c) => [
+                'id' => $c->id,
+                'nombre' => $c->nombre,
+                'identificacion' => $c->identificacion,
+                'limite' => (float) $c->limite_credito,
+                'saldo' => (float) $c->saldo,
+            ])
+            ->values();
+
+        // Permite abrir la venta desde la ficha de un cliente (?cliente=ID) y dejarlo seleccionado.
+        $clienteInicial = request()->integer('cliente') ?: null;
+
+        // La fecha es hoy por defecto; se puede retroceder unos días (un fiado olvidado).
+        $fechaMinima = today()->subDays(StoreVentaRequest::DIAS_RETROACTIVOS)->toDateString();
+        $fechaMaxima = today()->toDateString();
+
+        return view('ventas.create', compact('productos', 'clientes', 'clienteInicial', 'fechaMinima', 'fechaMaxima'));
     }
 
     public function store(StoreVentaRequest $request): RedirectResponse
     {
-        $tipoVenta = $request->tipo_venta;
-        $descuento = round((float) ($request->descuento ?? 0), 2);
+        $esFiado = $request->tipo_venta === Venta::TIPO_FIADO;
+        $fecha = $request->validated('fecha') ?? now()->toDateString();
+        // Las ventas fiadas no tienen medio de pago; en contado, si no llega, es efectivo.
+        $metodoPago = $esFiado ? null : ($request->validated('metodo_pago') ?? 'efectivo');
 
-        // Agrega las cantidades de los items repetidos por producto (regla 2).
-        $cantidades = [];
-        foreach ($request->items as $item) {
-            $productoId = (int) $item['producto_id'];
-            $cantidades[$productoId] = ($cantidades[$productoId] ?? 0) + (int) $item['cantidad'];
-        }
+        // Si un mismo producto llega repetido, se suman las cantidades.
+        $cantidades = collect($request->items)
+            ->groupBy('producto_id')
+            ->map(fn ($grupo) => (int) $grupo->sum('cantidad'));
 
-        // Orden determinista de bloqueo: evita deadlocks entre ventas
-        // concurrentes que comparten productos en órdenes distintos.
-        ksort($cantidades);
+        $venta = DB::transaction(function () use ($request, $cantidades, $esFiado, $fecha, $metodoPago) {
+            // Bloqueo de filas para evitar que dos ventas simultáneas descuenten el mismo stock.
+            $productos = Producto::whereIn('id', $cantidades->keys())
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
 
-        DB::transaction(function () use ($request, $tipoVenta, $descuento, $cantidades) {
-            // Bloquea los productos para que dos ventas simultáneas
-            // no puedan vender el mismo stock dos veces (RF-15).
-            $productos = [];
+            $total = 0.0;
+
             foreach ($cantidades as $productoId => $cantidad) {
-                $producto = Producto::lockForUpdate()->findOrFail($productoId);
+                $producto = $productos->get($productoId);
 
-                if (! $producto->activo) {
+                if (! $producto || ! $producto->activo) {
                     throw ValidationException::withMessages([
-                        'items' => "El producto {$producto->nombre} está inactivo y no se puede vender.",
+                        'items' => 'Uno de los productos ya no está disponible para la venta.',
                     ]);
                 }
 
                 if ($producto->stock_actual < $cantidad) {
                     throw ValidationException::withMessages([
-                        'items' => "Stock insuficiente para {$producto->nombre}: disponible {$producto->stock_actual}, solicitado {$cantidad}",
+                        'items' => "Stock insuficiente de {$producto->nombre}: solo hay {$producto->stock_actual} unidad(es).",
                     ]);
                 }
 
-                $productos[$productoId] = $producto;
+                $total += $cantidad * (float) $producto->precio_venta;
             }
 
-            $subtotal = 0.0;
-            foreach ($productos as $producto) {
-                $subtotal += $cantidades[$producto->id] * (float) $producto->precio_venta;
-            }
-            $subtotal = round($subtotal, 2);
+            $total = round($total, 2);
 
-            // En una venta fiada el descuento no puede igualar o superar el
-            // subtotal: la venta debe quedar con total > 0.
-            if ($tipoVenta === Venta::TIPO_FIADO && $descuento >= $subtotal) {
-                throw ValidationException::withMessages([
-                    'descuento' => 'El descuento no puede igualar o superar el subtotal en una venta fiada.',
-                ]);
-            }
-
-            if ($descuento > $subtotal) {
-                throw ValidationException::withMessages([
-                    'descuento' => 'El descuento no puede superar el subtotal.',
-                ]);
-            }
-
-            $total = round($subtotal - $descuento, 2);
-
-            // En ventas fiadas se valida el cliente y su crédito (reglas 5 y 6).
-            // El bloqueo del cliente serializa la validación de crédito y la
-            // actualización de saldo entre ventas fiadas concurrentes.
             $cliente = null;
-            if ($tipoVenta === Venta::TIPO_FIADO) {
+
+            if ($esFiado) {
                 $cliente = Cliente::lockForUpdate()->findOrFail($request->cliente_id);
 
                 if (! $cliente->activo) {
                     throw ValidationException::withMessages([
-                        'cliente_id' => 'El cliente seleccionado no está activo.',
+                        'cliente_id' => 'Este cliente está inactivo y no puede comprar fiado.',
                     ]);
                 }
 
-                if (round((float) $cliente->saldo + $total, 2) > (float) $cliente->limite_credito) {
-                    $saldo = number_format((float) $cliente->saldo, 2, '.', '');
-                    $disponible = number_format($cliente->creditoDisponible(), 2, '.', '');
-                    $totalVenta = number_format($total, 2, '.', '');
+                // Regla de negocio 6: saldo actual + nueva venta no puede superar el límite.
+                $saldoProyectado = (float) $cliente->saldo + $total;
+
+                if ($saldoProyectado > (float) $cliente->limite_credito) {
+                    $disponible = max(0, (float) $cliente->limite_credito - (float) $cliente->saldo);
 
                     throw ValidationException::withMessages([
-                        'cliente_id' => "El cliente tiene saldo {$saldo} y cupo disponible {$disponible}; la venta de {$totalVenta} supera su límite de crédito.",
+                        'cliente_id' => 'La venta supera el cupo de crédito de '.$cliente->nombre.
+                            '. Saldo actual: $'.number_format((float) $cliente->saldo, 0, ',', '.').
+                            ', cupo disponible: $'.number_format($disponible, 0, ',', '.').'.',
                     ]);
                 }
             }
 
             $venta = Venta::create([
-                // En contado el cliente es opcional: si viene en la petición se
-                // conserva; solo el fiado mueve el saldo del cliente.
-                'cliente_id' => $request->cliente_id,
+                'cliente_id' => $cliente?->id,
                 'user_id' => $request->user()->id,
-                'fecha' => $request->fecha,
-                'tipo_venta' => $tipoVenta,
-                'subtotal' => $subtotal,
-                'descuento' => $descuento,
+                'fecha' => $fecha,
+                'tipo_venta' => $esFiado ? Venta::TIPO_FIADO : Venta::TIPO_CONTADO,
+                'metodo_pago' => $metodoPago,
+                'subtotal' => $total,
+                'descuento' => 0,
                 'total' => $total,
-                'estado' => $tipoVenta === Venta::TIPO_FIADO
-                    ? Venta::ESTADO_PENDIENTE
-                    : Venta::ESTADO_PAGADA,
+                'estado' => $esFiado ? Venta::ESTADO_PENDIENTE : Venta::ESTADO_PAGADA,
             ]);
 
             foreach ($cantidades as $productoId => $cantidad) {
-                $producto = $productos[$productoId];
+                $producto = $productos->get($productoId);
+                $precio = (float) $producto->precio_venta;
 
-                // Precio histórico: conserva el precio de venta al momento de la venta.
-                $venta->detalles()->create([
-                    'producto_id' => $productoId,
+                DetalleVenta::create([
+                    'venta_id' => $venta->id,
+                    'producto_id' => $producto->id,
                     'cantidad' => $cantidad,
-                    'precio_unitario' => $producto->precio_venta,
-                    'subtotal' => round($cantidad * (float) $producto->precio_venta, 2),
+                    'precio_unitario' => $precio,
+                    'subtotal' => round($cantidad * $precio, 2),
                 ]);
 
-                $producto->stock_actual -= $cantidad;
-                $producto->save();
+                $producto->decrement('stock_actual', $cantidad);
 
-                // Regla 12: cada cambio de stock genera un movimiento de inventario.
                 MovimientoInventario::create([
-                    'producto_id' => $productoId,
+                    'producto_id' => $producto->id,
                     'user_id' => $request->user()->id,
                     'compra_id' => null,
                     'venta_id' => $venta->id,
                     'tipo' => MovimientoInventario::TIPO_SALIDA,
                     'cantidad' => $cantidad,
-                    'fecha' => $request->fecha,
+                    'fecha' => $fecha,
                     'observacion' => "Salida por venta #{$venta->id}",
                 ]);
             }
 
-            if ($cliente !== null) {
-                $cliente->saldo = round((float) $cliente->saldo + $total, 2);
-                $cliente->save();
+            if ($cliente) {
+                $cliente->update(['saldo' => (float) $cliente->saldo + $total]);
             }
+
+            return $venta;
         });
 
-        return redirect()->route('ventas.index')
-            ->with('success', 'Venta registrada correctamente.');
+        return redirect()->route('ventas.show', $venta)
+            ->with('success', $venta->esFiada()
+                ? 'Venta fiada registrada. El saldo del cliente fue actualizado.'
+                : 'Venta de contado registrada.');
     }
 
     public function show(Venta $venta): View
     {
-        $venta->load(['detalles.producto', 'abonos.user', 'cliente', 'user']);
+        $venta->load(['cliente', 'user', 'detalles.producto', 'abonos.user', 'anuladaPor']);
 
         return view('ventas.show', compact('venta'));
+    }
+
+    /**
+     * Anula una venta: devuelve el stock, descuenta la deuda del cliente si era fiada
+     * y deja la venta como anulada (no se borra, para conservar el historial).
+     */
+    public function anular(AnularVentaRequest $request, Venta $venta): RedirectResponse
+    {
+        $this->authorize('anular', $venta);
+
+        $this->validarSinAbonos($venta);
+
+        DB::transaction(function () use ($request, $venta) {
+            $venta = Venta::lockForUpdate()->findOrFail($venta->id);
+            $this->validarSinAbonos($venta);
+
+            foreach ($venta->detalles()->get() as $detalle) {
+                $producto = Producto::lockForUpdate()->findOrFail($detalle->producto_id);
+                $producto->increment('stock_actual', $detalle->cantidad);
+
+                MovimientoInventario::create([
+                    'producto_id' => $producto->id,
+                    'user_id' => $request->user()->id,
+                    'compra_id' => null,
+                    'venta_id' => $venta->id,
+                    'tipo' => MovimientoInventario::TIPO_ENTRADA,
+                    'cantidad' => $detalle->cantidad,
+                    'fecha' => now()->toDateString(),
+                    'observacion' => "Anulación de venta #{$venta->id}",
+                ]);
+            }
+
+            if ($venta->esFiada() && $venta->cliente_id) {
+                $cliente = Cliente::lockForUpdate()->findOrFail($venta->cliente_id);
+                $cliente->update([
+                    'saldo' => max(0, round((float) $cliente->saldo - (float) $venta->total, 2)),
+                ]);
+            }
+
+            $venta->update([
+                'estado' => Venta::ESTADO_ANULADA,
+                'motivo_anulacion' => $request->validated('motivo'),
+                'anulada_por' => $request->user()->id,
+                'anulada_at' => now(),
+            ]);
+        });
+
+        return redirect()->route('ventas.show', $venta)
+            ->with('success', 'Venta anulada. El stock y el saldo del cliente quedaron revertidos.');
+    }
+
+    /**
+     * Recibo imprimible de la venta.
+     */
+    public function recibo(Venta $venta): View
+    {
+        $venta->load(['cliente', 'user', 'detalles.producto', 'abonos']);
+
+        return view('ventas.recibo', compact('venta'));
+    }
+
+    /**
+     * Una venta con abonos no se anula: primero habría que revertir esos pagos.
+     */
+    private function validarSinAbonos(Venta $venta): void
+    {
+        if ($venta->abonos()->exists()) {
+            throw ValidationException::withMessages([
+                'motivo' => 'Esta venta tiene abonos registrados, así que no se puede anular.',
+            ]);
+        }
     }
 }

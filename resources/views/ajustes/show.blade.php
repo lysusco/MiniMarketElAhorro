@@ -54,7 +54,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         @if ($ajuste->estado === \App\Models\Ajuste::ESTADO_EN_PROGRESO)
                             <a href="{{ route('ajustes.edit', $ajuste) }}"
-                               class="inline-flex items-center px-4 py-2 bg-primary-100 text-text-100 text-sm font-medium rounded-md hover:bg-primary-200">
+                               class="inline-flex items-center px-4 py-2 bg-primary-100 text-white text-sm font-medium rounded-md hover:bg-primary-200">
                                 {{ __('Modificar') }}
                             </a>
 
@@ -90,7 +90,7 @@
                                                 {{ __('Cancelar') }}
                                             </button>
                                             <button type="submit"
-                                                    class="px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-500">
+                                                    class="px-4 py-2 bg-amber-600 text-text-100 text-sm font-medium rounded-md hover:bg-amber-500">
                                                 {{ __('Inactivar') }}
                                             </button>
                                         </div>
@@ -122,7 +122,7 @@
                                                 {{ __('Cancelar') }}
                                             </button>
                                             <button type="submit"
-                                                    class="px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-md hover:bg-amber-500">
+                                                    class="px-4 py-2 bg-amber-600 text-text-100 text-sm font-medium rounded-md hover:bg-amber-500">
                                                 {{ __('Inactivar') }}
                                             </button>
                                         </div>
